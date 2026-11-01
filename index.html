@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 1050px;
+            max-width: 1100px;
             margin: 0 auto;
         }
 
@@ -154,6 +154,23 @@
 
         .text-green { color: #0ecb81; }
         .text-red { color: #f6465d; }
+        
+        .badge-true {
+            background-color: rgba(14, 203, 129, 0.15);
+            color: #0ecb81;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .badge-type {
+            background-color: rgba(240, 185, 11, 0.15);
+            color: #f0b90b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
 
         .empty-state {
             text-align: center;
@@ -194,12 +211,13 @@
                     <th>Symbol</th>
                     <th class="sortable" onclick="sortTable('priceChg')">Price Chg % ⇕</th>
                     <th class="sortable" onclick="sortTable('volChg')">Vol Chg % ⇕</th>
-                    <th class="sortable" onclick="sortTable('bbDistance')">BB Dist % ⇕</th>
+                    <th class="sortable" onclick="sortTable('hitType')">Hit Type ⇕</th>
+                    <th class="sortable" onclick="sortTable('bandFlat')">Band Flat ⇕</th>
                 </tr>
             </thead>
             <tbody id="resultsTable">
                 <tr>
-                    <td colspan="4" class="empty-state">Click "Scan Now".</td>
+                    <td colspan="5" class="empty-state">Click "Scan Now".</td>
                 </tr>
             </tbody>
         </table>
@@ -211,7 +229,7 @@
     let currentSortColumn = '';
     let currentSortAsc = false;
 
-    // Technical Analysis Calculation Helpers
+    // Math Helpers for SMA and Bollinger Bands
     function calculateSMA(closes, period) {
         let sma = [];
         for (let i = 0; i < closes.length; i++) {
@@ -248,10 +266,10 @@
             lower.push(sma[i] - (stdDev * stdDevMult));
         }
 
-        return { upper, lower };
+        return { sma, upper, lower };
     }
 
-    // Main Scanning Logic
+    // Main Scanning Process
     async function startScan() {
         const scanBtn = document.getElementById('scanBtn');
         const timeframeSelect = document.getElementById('timeframe');
@@ -262,12 +280,12 @@
 
         const interval = timeframeSelect.value;
 
-        // UI Reset
+        // Reset UI State
         scanBtn.disabled = true;
         matchedResults = [];
         resultsTable.innerHTML = '';
         progressBar.style.width = '0%';
-        progressText.innerText = 'Fetching top 250 USDT perpetual pairs by volume...';
+        progressText.innerText = 'Fetching top 250 USDT perpetual futures by volume...';
         progressCount.innerText = '0 / 250';
 
         try {
@@ -286,19 +304,18 @@
 
             progressText.innerText = 'Scanning symbols...';
 
-            // Process symbols in batches of 10
+            // Process candles in batches of 10 symbols concurrently
             for (let i = 0; i < totalSymbols; i += batchSize) {
                 const batch = top250Symbols.slice(i, i + batchSize);
 
                 const batchPromises = batch.map(async (symbol) => {
                     try {
-                        // Request klines (limit 25 to safely calculate 20-period BB + previous index)
-                        const klineRes = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=25`);
+                        // Request 60 candles to cleanly support up to 50-period SMA calculation
+                        const klineRes = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=60`);
                         const klines = await klineRes.json();
 
-                        if (!klines || klines.length < 25) return null;
+                        if (!klines || klines.length < 55) return null;
 
-                        // Parse candle values
                         const opens = klines.map(k => parseFloat(k[1]));
                         const highs = klines.map(k => parseFloat(k[2]));
                         const lows = klines.map(k => parseFloat(k[3]));
@@ -315,59 +332,99 @@
                         const currLow = lows[currIdx];
                         const currClose = closes[currIdx];
                         const prevClose = closes[prevIdx];
-                        const prevHigh = highs[prevIdx];
-                        const prevLow = lows[prevIdx];
 
-                        // --- Condition (1): Current volume > Prev volume * 1.4 ---
-                        if (!(currVol > prevVol * 1.4)) return null;
+                        // --- Condition (1): Current volume > Prev volume * 1.3 ---
+                        if (!(currVol > prevVol * 1.3)) return null;
+
+                        // --- Condition (2): Absolute price change > 1% ---
+                        const closeChgPct = ((currClose - prevClose) / prevClose) * 100;
+                        if (Math.abs(closeChgPct) <= 1.0) return null;
 
                         const isGreen = currClose >= currOpen;
                         const isRed = !isGreen;
 
-                        // --- Condition (2): Candle Wick Directional Rule ---
-                        let upperWick = currHigh - Math.max(currOpen, currClose);
-                        let lowerWick = Math.min(currOpen, currClose) - currLow;
+                        // --- Condition (3): Wick Rule ---
+                        const upperWick = currHigh - Math.max(currOpen, currClose);
+                        const lowerWick = Math.min(currOpen, currClose) - currLow;
 
                         if (isGreen && !(lowerWick > upperWick)) return null;
                         if (isRed && !(upperWick > lowerWick)) return null;
 
-                        // Calculate Bollinger Bands
-                        const bb = calculateBollingerBands(closes, 20, 2);
-                        const prevUpperBB = bb.upper[prevIdx];
-                        const prevLowerBB = bb.lower[prevIdx];
-                        const currLowerBB = bb.lower[currIdx];
-                        const currUpperBB = bb.upper[currIdx];
+                        // --- Unified Evaluation across SMA (8, 20, 50) and BB (20) ---
+                        const maxAllowedDist = 0.15 * Math.abs(closeChgPct);
+                        let hitType = null;
+                        let bandFlat = false;
 
-                        // --- Condition (3): Previous candle boundary validation ---
-                        if (!(prevLow > prevLowerBB && prevHigh < prevUpperBB)) return null;
+                        const periodsToTest = [8, 20, 50];
 
-                        // --- Condition (4): Distance Checks ---
-                        const bodyLength = Math.abs(currClose - currOpen);
-                        let bbDistance = 0;
+                        for (let p of periodsToTest) {
+                            const smaArr = calculateSMA(closes, p);
+                            const currSMA = smaArr[currIdx];
+                            const prevSMA = smaArr[prevIdx];
+                            if (currSMA === null) continue;
 
-                        if (isGreen) {
-                            bbDistance = currClose - currLowerBB;
-                            const minRequiredDistPct = currClose * 0.015; // 1.5% of close
-                            const minRequiredDistBody = bodyLength * 1.5;   // 1.5 times body length
-
-                            if (!(bbDistance > minRequiredDistPct && bbDistance > minRequiredDistBody)) return null;
-                        } else {
-                            bbDistance = currUpperBB - currClose;
-                            const minRequiredDistPct = currClose * 0.015; // 1.5% of close
-                            const minRequiredDistBody = bodyLength * 1.5;   // 1.5 times body length
-
-                            if (!(bbDistance > minRequiredDistPct && bbDistance > minRequiredDistBody)) return null;
+                            if (isGreen) {
+                                // 4a check for SMA
+                                const distFromSMA = (Math.abs(currClose - currSMA) / currClose) * 100;
+                                if (currOpen < currSMA && currClose < currSMA && currHigh > currSMA && distFromSMA <= maxAllowedDist) {
+                                    hitType = `SMA ${p}`;
+                                    break;
+                                }
+                            } else {
+                                // 4c check for SMA
+                                const distFromSMA = (Math.abs(currClose - currSMA) / currClose) * 100;
+                                if (currOpen > currSMA && currClose > currSMA && currLow < currSMA && distFromSMA <= maxAllowedDist) {
+                                    hitType = `SMA ${p}`;
+                                    break;
+                                }
+                            }
                         }
 
-                        // Dashboard metrics preparation
-                        const priceChgPct = ((currClose - prevClose) / prevClose) * 100;
+                        // If no SMA condition triggered, check Bollinger Bands (20 period)
+                        if (!hitType) {
+                            const bb = calculateBollingerBands(closes, 20, 2);
+                            const currUpper = bb.upper[currIdx];
+                            const prevUpper = bb.upper[prevIdx];
+                            const currLower = bb.lower[currIdx];
+                            const prevLower = bb.lower[prevIdx];
+
+                            if (currUpper !== null && currLower !== null) {
+                                if (isGreen) {
+                                    // 4b check for BB
+                                    const distFromUpper = (Math.abs(currClose - currUpper) / currClose) * 100;
+                                    if (currOpen < currUpper && currClose < currUpper && currHigh > currUpper && distFromUpper <= maxAllowedDist) {
+                                        hitType = 'BB';
+                                    }
+                                } else {
+                                    // 4d check for BB
+                                    const distFromLower = (Math.abs(currClose - currLower) / currClose) * 100;
+                                    if (currOpen > currLower && currClose > currLower && currLow < currLower && distFromLower <= maxAllowedDist) {
+                                        hitType = 'BB';
+                                    }
+                                }
+
+                                // Band Flatness rule check:
+                                // Green candle & Upper BB not increasing (currUpper <= prevUpper) -> TRUE
+                                // Red candle & Lower BB not decreasing (currLower >= prevLower) -> TRUE
+                                if (isGreen && currUpper <= prevUpper) {
+                                    bandFlat = true;
+                                } else if (isRed && currLower >= prevLower) {
+                                    bandFlat = true;
+                                }
+                            }
+                        }
+
+                        // If neither SMA nor BB criteria matched
+                        if (!hitType) return null;
+
                         const volChgPct = ((currVol - prevVol) / prevVol) * 100;
 
                         return {
                             symbol: symbol,
-                            priceChg: priceChgPct,
+                            priceChg: closeChgPct,
                             volChg: volChgPct,
-                            bbDistance: bbDistance // close-to-lowerBB (green) or close-to-upperBB (red)
+                            hitType: hitType,
+                            bandFlat: bandFlat
                         };
 
                     } catch (err) {
@@ -382,7 +439,7 @@
                     if (res !== null) matchedResults.push(res);
                 });
 
-                // Update Progress UI
+                // Update Progress Bar
                 const scannedCount = Math.min(i + batchSize, totalSymbols);
                 const percent = (scannedCount / totalSymbols) * 100;
                 progressBar.style.width = `${percent}%`;
@@ -395,18 +452,18 @@
 
         } catch (error) {
             console.error('Scan Error:', error);
-            progressText.innerText = 'Scan interrupted. See console for details.';
+            progressText.innerText = 'Scan failed. Check console.';
         } finally {
             scanBtn.disabled = false;
         }
     }
 
-    // Dashboard Table Rendering & Sorting
+    // Render Table & Sort Functionality
     function renderTable() {
         const resultsTable = document.getElementById('resultsTable');
 
         if (matchedResults.length === 0) {
-            resultsTable.innerHTML = `<tr><td colspan="4" class="empty-state">No matching setups found.</td></tr>`;
+            resultsTable.innerHTML = `<tr><td colspan="5" class="empty-state">No symbols matched the criteria.</td></tr>`;
             return;
         }
 
@@ -414,13 +471,15 @@
         matchedResults.forEach(item => {
             const priceClass = item.priceChg >= 0 ? 'text-green' : 'text-red';
             const priceSign = item.priceChg >= 0 ? '+' : '';
+            const bandBadge = item.bandFlat ? '<span class="badge-true">TRUE</span>' : '-';
 
             html += `
                 <tr>
                     <td><strong>${item.symbol}</strong></td>
                     <td class="${priceClass}">${priceSign}${item.priceChg.toFixed(2)}%</td>
                     <td class="text-green">+${item.volChg.toFixed(1)}%</td>
-                    <td>${item.bbDistance.toFixed(4)}</td>
+                    <td><span class="badge-type">${item.hitType}</span></td>
+                    <td>${bandBadge}</td>
                 </tr>
             `;
         });
@@ -435,12 +494,21 @@
             currentSortAsc = !currentSortAsc;
         } else {
             currentSortColumn = column;
-            currentSortAsc = false; // Default descending sort
+            currentSortAsc = false; // Default to descending sort
         }
 
         matchedResults.sort((a, b) => {
             let valA = a[column];
             let valB = b[column];
+
+            if (typeof valA === 'boolean') {
+                valA = valA ? 1 : 0;
+                valB = valB ? 1 : 0;
+            }
+
+            if (typeof valA === 'string') {
+                return currentSortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
+            }
 
             return currentSortAsc ? valA - valB : valB - valA;
         });

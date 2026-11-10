@@ -334,7 +334,7 @@
                         const prevClose = closes[prevIdx];
 
                         // --- Condition (1): Current volume > Prev volume * 1.3 ---
-                        if (!(currVol > prevVol * 1.3)) return null;
+                        if (!(currVol > prevVol * 0.5)) return null;
 
                         // --- Condition (2): Absolute price change > 1% ---
                         const closeChgPct = ((currClose - prevClose) / prevClose) * 100;

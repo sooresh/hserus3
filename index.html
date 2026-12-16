@@ -1,521 +1,1603 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>hserus3</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>hserus 3 v4v3v2</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #243049;
+      --text: #e6edf7;
+      --muted: #93a4be;
+      --accent: #3b82f6;
+      --accent-2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .container { max-width: 1440px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, input, textarea, button {
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+    }
+    input, textarea { width: 100%; }
+    textarea { min-height: 68px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      background: var(--accent);
+      border-color: var(--accent);
+      transition: opacity 0.15s ease;
+    }
+    button:hover:not(:disabled) { opacity: 0.9; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.secondary { background: var(--panel-2); border-color: var(--border); }
+    button.success { background: var(--green); border-color: var(--green); color: #05130d; }
+    button.danger { background: var(--red); border-color: var(--red); }
+    button.small { padding: 5px 9px; font-size: 12px; }
 
-        body {
-            background-color: #12161c;
-            color: #eaecef;
-            padding: 20px;
-        }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 19px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .warn { color: var(--amber); }
 
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-        }
+    section.card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .sec-head h2 { margin: 0; font-size: 16px; }
+    .sec-head .tag {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59,130,246,0.15);
+      color: #93c5fd;
+      border: 1px solid rgba(59,130,246,0.35);
+    }
 
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            background-color: #1e2329;
-            padding: 15px 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); }
+    .status-line {
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-top: 10px;
+      word-break: break-word;
+    }
+    .progress-wrap {
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--cyan));
+      transition: width 0.2s ease;
+    }
 
-        h1 {
-            font-size: 1.3rem;
-            color: #f0b90b;
-        }
+    .copy-box {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+    }
+    .copy-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 12px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    th, td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-variant-numeric: tabular-nums;
+    }
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    tr:last-child td { border-bottom: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-v4 { background: rgba(139,92,246,0.2); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.45); }
+    .b-v2 { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .b-v3 { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.45); }
+    .b-exit { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
+    .b-hold { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
+    .b-long { background: rgba(16,185,129,0.16); color: #6ee7b7; }
+    .b-short { background: rgba(245,158,11,0.18); color: #fcd34d; }
 
-        .controls {
-            display: flex;
-            gap: 15px;
-            align-items: center;
-        }
-
-        label {
-            font-size: 0.9rem;
-            color: #848e9c;
-        }
-
-        select, button {
-            background-color: #2b313a;
-            color: #eaecef;
-            border: 1px solid #474d57;
-            padding: 8px 14px;
-            border-radius: 4px;
-            cursor: pointer;
-            outline: none;
-            font-size: 0.9rem;
-        }
-
-        select:focus, button:hover {
-            border-color: #f0b90b;
-        }
-
-        button {
-            background-color: #f0b90b;
-            color: #000;
-            font-weight: bold;
-            transition: background 0.2s;
-        }
-
-        button:hover {
-            background-color: #d8a407;
-        }
-
-        button:disabled {
-            background-color: #474d57;
-            color: #848e9c;
-            cursor: not-allowed;
-        }
-
-        /* Progress Bar */
-        .progress-container {
-            margin-bottom: 20px;
-            background-color: #1e2329;
-            padding: 15px;
-            border-radius: 8px;
-        }
-
-        .progress-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            margin-bottom: 8px;
-            color: #848e9c;
-        }
-
-        .progress-bar-bg {
-            width: 100%;
-            height: 8px;
-            background-color: #2b313a;
-            border-radius: 4px;
-            overflow: hidden;
-        }
-
-        .progress-bar-fill {
-            height: 100%;
-            width: 0%;
-            background-color: #f0b90b;
-            transition: width 0.15s ease;
-        }
-
-        /* Table Styles */
-        .table-container {
-            background-color: #1e2329;
-            border-radius: 8px;
-            overflow-x: auto;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            text-align: left;
-        }
-
-        th, td {
-            padding: 12px 16px;
-            border-bottom: 1px solid #2b313a;
-            font-size: 0.9rem;
-        }
-
-        th {
-            background-color: #181a20;
-            color: #848e9c;
-            font-weight: 600;
-            user-select: none;
-        }
-
-        th.sortable {
-            cursor: pointer;
-        }
-
-        th.sortable:hover {
-            color: #f0b90b;
-        }
-
-        tr:hover {
-            background-color: #2b313a;
-        }
-
-        .text-green { color: #0ecb81; }
-        .text-red { color: #f6465d; }
-        
-        .badge-true {
-            background-color: rgba(14, 203, 129, 0.15);
-            color: #0ecb81;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-            font-size: 0.8rem;
-        }
-        .badge-type {
-            background-color: rgba(240, 185, 11, 0.15);
-            color: #f0b90b;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: bold;
-            font-size: 0.8rem;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 40px;
-            color: #848e9c;
-        }
-    </style>
+    .alert-banner {
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      background: rgba(239,68,68,0.12);
+      border: 1px solid rgba(239,68,68,0.45);
+      color: #fecaca;
+    }
+    .muted { color: var(--muted); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
 </head>
 <body>
-
-<div class="container">
+  <div class="container">
     <header>
-        <h1>hserus3</h1>
-        <div class="controls">
-            <label for="timeframe">TF:</label>
-            <select id="timeframe">
-                <option value="1h" selected>1h</option>
-                <option value="4h">4h</option>
-            </select>
-            <button id="scanBtn" onclick="startScan()">Scan Now</button>
-        </div>
+      <div>
+        <h1>hserus 3 v4v3v2</h1>
+        <div class="sub">Priority: <strong>V4 &gt; V2 &gt; V3</strong> &bull; <strong>DUAL_CHKPT_50PCT</strong> &bull; V3 Stagnant Exit &bull; Rolling Lookback: <strong>96</strong></div>
+      </div>
+      <div class="controls-row">
+        <label class="field" style="flex-direction:row;align-items:center;gap:6px;">
+          <span>Exit Rule:</span>
+          <select id="globalExitRule" onchange="onExitRuleChange()">
+            <option value="Z_PROP75" selected>Z_PROP75 (Default)</option>
+            <option value="Z_050">Z_050</option>
+          </select>
+        </label>
+        <button class="secondary small" onclick="exportAllState()">Export JSON</button>
+        <button class="secondary small" onclick="document.getElementById('importFile').click()">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importAllState(event)" />
+      </div>
     </header>
 
-    <div class="progress-container">
-        <div class="progress-info">
-            <span id="progressText">Status: Ready</span>
-            <span id="progressCount">0 / 250</span>
-        </div>
-        <div class="progress-bar-bg">
-            <div id="progressBar" class="progress-bar-fill"></div>
-        </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="label">Screened Pairs (Sec A)</div><div class="val" id="kpiPairs">0</div></div>
+      <div class="kpi"><div class="label">Live Signals (Sec B)</div><div class="val" id="kpiSignals">0</div></div>
+      <div class="kpi"><div class="label">Open Paper Trades</div><div class="val" id="kpiOpen">0</div></div>
+      <div class="kpi"><div class="label">Exit Alerts Active</div><div class="val warn" id="kpiExitAlerts">0</div></div>
+      <div class="kpi"><div class="label">Closed Net PnL ($)</div><div class="val" id="kpiNetPnl">$0.00</div></div>
+      <div class="kpi"><div class="label">Win Rate / PF / Sharpe</div><div class="val" id="kpiStats" style="font-size:15px;">0% | 0.00 | 0.00</div></div>
     </div>
 
-    <div class="table-container">
+    <!-- SECTION A -->
+    <section class="card" id="secA">
+      <div class="sec-head">
+        <h2>Section A: Daily Universe &amp; Cointegration Scan ("Once a Day")</h2>
+        <span class="tag">576 Train + 50 Warmup = 626 (1h) Bars &bull; No Pair Cap</span>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Universe Size (30–330 active USDT Perps)</span>
+          <input type="number" id="secAUniverseSize" min="30" max="330" value="300" />
+        </label>
+        <label class="field">
+          <span>Exclude Mega-Caps (Comma-Separated)</span>
+          <input type="text" id="secAExclude" value="BTCUSDT,ETHUSDT,BNBUSDT" />
+        </label>
+        <label class="field">
+          <span>Concurrency Batch Size</span>
+          <input type="number" id="secAConcurrency" min="2" max="15" value="6" />
+        </label>
+        <label class="field">
+          <span>Filter Ranked Pairs View</span>
+          <select id="secAFilter" onchange="renderSecAPairs()">
+            <option value="ALL">All Qualifying Pairs</option>
+            <option value="HL12">Half-Life &lt;= 12h</option>
+            <option value="DRIFT05">Beta Drift &lt;= 0.05</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <button id="btnRunSecA" onclick="runSectionA()">Run Daily 300-Coin Scan</button>
+        <button class="secondary" id="btnStopSecA" onclick="stopSecAScan = true" disabled>Stop Scan</button>
+        <button class="secondary" onclick="loadSampleDailyScan()">Load Instant Sample Session</button>
+      </div>
+
+      <div class="progress-wrap"><div class="progress-bar" id="secAProgress"></div></div>
+      <div class="status-line" id="secAStatus">Idle — Ready to scan active USDT perpetuals (576 train + 50 warmup 1h klines).</div>
+
+      <div class="copy-box">
+        <div class="copy-header">
+          <span>1. Copy-Paste Pair List (For Section B)</span>
+          <button class="secondary small" onclick="copyText('secAPairsOut')">Copy Pairs</button>
+        </div>
+        <textarea id="secAPairsOut" readonly placeholder="ONDOUSDT/JTOUSDT,KAIAUSDT/GIGGLEUSDT,..."></textarea>
+      </div>
+
+      <div class="form-grid" style="margin-top:10px;">
+        <div class="copy-box" style="margin-top:0;">
+          <div class="copy-header">
+            <span>2. Train Start Timestamp (UTC ISO / ms)</span>
+            <button class="secondary small" onclick="copyText('secATrainStartOut')">Copy</button>
+          </div>
+          <input type="text" id="secATrainStartOut" readonly class="mono" />
+        </div>
+        <div class="copy-box" style="margin-top:0;">
+          <div class="copy-header">
+            <span>3. Live / Warmup Start Timestamp (UTC ISO / ms)</span>
+            <button class="secondary small" onclick="copyText('secALiveStartOut')">Copy</button>
+          </div>
+          <input type="text" id="secALiveStartOut" readonly class="mono" />
+        </div>
+      </div>
+
+      <div class="copy-box">
+        <div class="copy-header">
+          <span>4. Full Session Bundle (Pairs + Alpha/Beta + Timestamps)</span>
+          <button class="secondary small" onclick="copyText('secAConfigOut')">Copy Session JSON</button>
+        </div>
+        <textarea id="secAConfigOut" readonly style="min-height:54px;"></textarea>
+      </div>
+
+      <div class="table-wrap">
         <table>
-            <thead>
-                <tr>
-                    <th>Symbol</th>
-                    <th class="sortable" onclick="sortTable('priceChg')">Price Chg % ⇕</th>
-                    <th class="sortable" onclick="sortTable('volChg')">Vol Chg % ⇕</th>
-                    <th class="sortable" onclick="sortTable('hitType')">Hit Type ⇕</th>
-                    <th class="sortable" onclick="sortTable('bandFlat')">Band Flat ⇕</th>
-                </tr>
-            </thead>
-            <tbody id="resultsTable">
-                <tr>
-                    <td colspan="5" class="empty-state">Click "Scan Now".</td>
-                </tr>
-            </tbody>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Pair</th>
+              <th>Corr</th>
+              <th>ADF p-val</th>
+              <th>Alpha</th>
+              <th>Beta</th>
+              <th>Drift</th>
+              <th>HL (h)</th>
+              <th>Train Start</th>
+              <th>Live Start</th>
+            </tr>
+          </thead>
+          <tbody id="secATableBody">
+            <tr><td colspan="10" class="muted">No screened pairs yet.</td></tr>
+          </tbody>
         </table>
-    </div>
-</div>
+      </div>
+    </section>
 
-<script>
-    let matchedResults = [];
-    let currentSortColumn = '';
-    let currentSortAsc = false;
+    <!-- SECTION B -->
+    <section class="card" id="secB">
+      <div class="sec-head">
+        <h2>Section B: Hourly Opportunity Monitor ("Every Hour Before Candle Close")</h2>
+        <span class="tag">Fetches From Section A Start Date &bull; Rolling 96</span>
+      </div>
 
-    // Math Helpers for SMA and Bollinger Bands
-    function calculateSMA(closes, period) {
-        let sma = [];
-        for (let i = 0; i < closes.length; i++) {
-            if (i < period - 1) {
-                sma.push(null);
-                continue;
-            }
-            let sum = 0;
-            for (let j = 0; j < period; j++) {
-                sum += closes[i - j];
-            }
-            sma.push(sum / period);
-        }
-        return sma;
+      <div class="form-grid">
+        <label class="field">
+          <span>Section A Start Timestamp (Train Start — Fetches From Here)</span>
+          <input type="text" id="secBStartTs" class="mono" placeholder="e.g. 2026-11-20T00:00:00.000Z" />
+        </label>
+        <label class="field">
+          <span>Live / Warmup Start Timestamp (Optional Reference)</span>
+          <input type="text" id="secBLiveStartTs" class="mono" placeholder="Auto-filled from Section A" />
+        </label>
+      </div>
+
+      <label class="field" style="margin-bottom:12px;">
+        <span>Selected Pairs (Comma-Separated, e.g. ONDOUSDT/JTOUSDT, KAIAUSDT/GIGGLEUSDT — or Paste Session JSON)</span>
+        <textarea id="secBPairsInput" placeholder="Paste comma-separated pairs from Section A..."></textarea>
+      </label>
+
+      <div class="controls-row">
+        <button onclick="runSectionB()">Scan Hourly Opportunities</button>
+        <button class="secondary" onclick="syncSecBFromSecA()">Pull From Section A</button>
+      </div>
+
+      <div class="status-line" id="secBStatus">Idle — Paste pairs &amp; start timestamp from Section A and run scan.</div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Priority / Variant</th>
+              <th>Pair</th>
+              <th>Side</th>
+              <th>Latest Bar (UTC)</th>
+              <th>z_now</th>
+              <th>Impulse</th>
+              <th>Lag</th>
+              <th>Exp Net</th>
+              <th>Target Z</th>
+              <th>50% Stop Z</th>
+              <th>Entry Reasons / Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="secBSignalsBody">
+            <tr><td colspan="12" class="muted">No current-candle signals scanned yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details style="margin-top:12px;">
+        <summary class="muted" style="cursor:pointer;font-size:12px;">Show All Screened Pairs Diagnostics (Current Bar)</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pair</th>
+                <th>Bar Time (UTC)</th>
+                <th>z_now</th>
+                <th>Peak Imp</th>
+                <th>Lag</th>
+                <th>Vol Check</th>
+                <th>Exp Net</th>
+                <th>Status / Gate Detail</th>
+              </tr>
+            </thead>
+            <tbody id="secBDiagBody">
+              <tr><td colspan="8" class="muted">No diagnostics yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECTION C -->
+    <section class="card" id="secC">
+      <div class="sec-head">
+        <h2>Section C: Active Paper-Trade Tracker &amp; Exit Monitor</h2>
+        <span class="tag">Auto 576 Train + 50 Warmup &bull; DUAL_CHKPT_50PCT + V3 Stagnant</span>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Pair Symbol (e.g. ONDOUSDT/JTOUSDT)</span>
+          <input type="text" id="secCPair" placeholder="ASSET_A/ASSET_B" />
+        </label>
+        <label class="field">
+          <span>Training Start Date &amp; Time (UTC)</span>
+          <input type="text" id="secCTrainStart" class="mono" placeholder="2026-11-20T00:00:00.000Z" />
+        </label>
+        <label class="field">
+          <span>Trade Generated / Entry Date &amp; Time (UTC)</span>
+          <input type="text" id="secCEntryTime" class="mono" placeholder="2026-12-16T13:00:00.000Z" />
+        </label>
+        <label class="field">
+          <span>Side &amp; Variant</span>
+          <div style="display:flex;gap:6px;">
+            <select id="secCSide">
+              <option value="LONG">LONG</option>
+              <option value="SHORT">SHORT</option>
+            </select>
+            <select id="secCVariant">
+              <option value="V4_CHKPT_2H_CUT_4H_REENTRY">V4</option>
+              <option value="V2_TWO_LEG_VOL_C">V2</option>
+              <option value="V3_TWO_LEG_BOTH_HIGH">V3</option>
+            </select>
+          </div>
+        </label>
+      </div>
+
+      <div class="form-grid">
+        <label class="field">
+          <span>Entry Z-Score (Optional — Auto-Computed If Blank)</span>
+          <input type="number" step="0.01" id="secCZEntry" placeholder="Auto from klines" />
+        </label>
+        <label class="field">
+          <span>Allocation ($)</span>
+          <input type="number" step="10" id="secCAlloc" value="100" />
+        </label>
+        <label class="field">
+          <span>Computed Windows (576 Train / 50 Warmup)</span>
+          <input type="text" id="secCWindowInfo" readonly class="mono" value="576h Train + 50h Warmup" />
+        </label>
+      </div>
+
+      <div class="controls-row">
+        <button class="success" onclick="addPaperTrade()">Add / Track Paper Trade</button>
+        <button onclick="refreshPaperTrades()">Refresh Live Paper Trades &amp; Exits</button>
+        <button class="secondary" onclick="clearClosedTrades()">Clear Closed History</button>
+      </div>
+
+      <div id="secCAlerts"></div>
+      <div class="status-line" id="secCStatus">Idle — Add a paper trade or click Refresh to evaluate active trades &amp; exits.</div>
+
+      <h3 style="font-size:14px;margin:14px 0 6px;">Active Paper Trades</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pair</th>
+              <th>Var</th>
+              <th>Side</th>
+              <th>Entry UTC</th>
+              <th>Bars</th>
+              <th>z_entry</th>
+              <th>z_now</th>
+              <th>Target Z</th>
+              <th>50% Stop</th>
+              <th>Net PnL ($)</th>
+              <th>DD (%)</th>
+              <th>Exit Signal</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="secCActiveBody">
+            <tr><td colspan="13" class="muted">No active paper trades.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:14px;margin:16px 0 6px;">Closed Paper Trades &amp; Quant Performance Log</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pair</th>
+              <th>Var</th>
+              <th>Side</th>
+              <th>Entry UTC</th>
+              <th>Exit UTC</th>
+              <th>Bars</th>
+              <th>z_entry</th>
+              <th>z_exit</th>
+              <th>Net PnL ($)</th>
+              <th>Max DD (%)</th>
+              <th>Exit Reason</th>
+            </tr>
+          </thead>
+          <tbody id="secCClosedBody">
+            <tr><td colspan="11" class="muted">No closed paper trades yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Strategy constants (96 used where 96 appeared in original strategy code)
+    const TRAIN_BARS = 576;
+    const WARMUP_BARS = 50;
+    const ROLL_LOOKBACK = 96;
+    const MIN_P_ROLL = 48; // ROLL_LOOKBACK / 2 = 48
+    const MIN_CORR = 0.80, MAX_CORR = 0.95;
+    const MAX_PVALUE = 0.03;
+    const MIN_HL_HOURS = 3.0, MAX_HL_HOURS = 24.0;
+    const MAX_BETA_DRIFT = 0.08;
+    const MAX_SHOCK_LAG = 1;
+    const CHKPT_BARS = new Set([2, 4, 16, 24]);
+    const MAX_HOLD_BARS = 24;
+    const COST_PER_SIDE = 0.0012;
+    const MIN_EXP_NET = 0.025;
+    const REENTRY_MIN_ABS_Z = 1.75;
+    const V3_STAGNANT_MIN_BARS = 12;
+    const V3_STAGNANT_Z_RATIO = 0.50;
+    const HOUR_MS = 3600 * 1000;
+
+    const STORAGE_KEY = "pairs_screener_v4_v2_v3_state_v1";
+    let stopSecAScan = false;
+
+    const state = loadState();
+
+    function defaultState() {
+      return {
+        exitRule: "Z_PROP75",
+        screenedPairs: [],
+        trainStartMs: null,
+        liveStartMs: null,
+        lastSignals: [],
+        lastDiag: [],
+        activeTrades: [],
+        closedTrades: []
+      };
     }
 
-    function calculateBollingerBands(closes, period = 20, stdDevMult = 2) {
-        const sma = calculateSMA(closes, period);
-        let upper = [];
-        let lower = [];
-
-        for (let i = 0; i < closes.length; i++) {
-            if (i < period - 1) {
-                upper.push(null);
-                lower.push(null);
-                continue;
-            }
-            let sumSquareDiffs = 0;
-            for (let j = 0; j < period; j++) {
-                sumSquareDiffs += Math.pow(closes[i - j] - sma[i], 2);
-            }
-            const stdDev = Math.sqrt(sumSquareDiffs / period);
-            upper.push(sma[i] + (stdDev * stdDevMult));
-            lower.push(sma[i] - (stdDev * stdDevMult));
-        }
-
-        return { sma, upper, lower };
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
     }
 
-    // Main Scanning Process
-    async function startScan() {
-        const scanBtn = document.getElementById('scanBtn');
-        const timeframeSelect = document.getElementById('timeframe');
-        const progressBar = document.getElementById('progressBar');
-        const progressText = document.getElementById('progressText');
-        const progressCount = document.getElementById('progressCount');
-        const resultsTable = document.getElementById('resultsTable');
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Storage warning:", e);
+      }
+      renderTopKPIs();
+    }
 
-        const interval = timeframeSelect.value;
+    function onExitRuleChange() {
+      state.exitRule = document.getElementById("globalExitRule").value;
+      saveState();
+      if (state.activeTrades.length > 0) refreshPaperTrades();
+    }
 
-        // Reset UI State
-        scanBtn.disabled = true;
-        matchedResults = [];
-        resultsTable.innerHTML = '';
-        progressBar.style.width = '0%';
-        progressText.innerText = 'Fetching top 250 USDT perpetual futures by volume...';
-        progressCount.innerText = '0 / 250';
+    function copyText(elId) {
+      const el = document.getElementById(elId);
+      if (!el || !el.value) return;
+      navigator.clipboard?.writeText(el.value).catch(() => {});
+      el.select();
+      document.execCommand?.("copy");
+    }
 
+    function exportAllState() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pairs-screener-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importAllState(evt) {
+      const file = evt.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
         try {
-            // Fetch top 250 USDT Perpetual Futures by 24h Volume
-            const tickerResponse = await fetch('https://fapi.binance.com/fapi/v1/ticker/24hr');
-            const tickers = await tickerResponse.json();
-
-            const top250Symbols = tickers
-                .filter(t => t.symbol.endsWith('USDT'))
-                .sort((a, b) => parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume))
-                .slice(0, 250)
-                .map(t => t.symbol);
-
-            const batchSize = 10;
-            const totalSymbols = top250Symbols.length;
-
-            progressText.innerText = 'Scanning symbols...';
-
-            // Process candles in batches of 10 symbols concurrently
-            for (let i = 0; i < totalSymbols; i += batchSize) {
-                const batch = top250Symbols.slice(i, i + batchSize);
-
-                const batchPromises = batch.map(async (symbol) => {
-                    try {
-                        // Request 60 candles to cleanly support up to 50-period SMA calculation
-                        const klineRes = await fetch(`https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=${interval}&limit=60`);
-                        const klines = await klineRes.json();
-
-                        if (!klines || klines.length < 55) return null;
-
-                        const opens = klines.map(k => parseFloat(k[1]));
-                        const highs = klines.map(k => parseFloat(k[2]));
-                        const lows = klines.map(k => parseFloat(k[3]));
-                        const closes = klines.map(k => parseFloat(k[4]));
-                        const volumes = klines.map(k => parseFloat(k[5]));
-
-                        const currIdx = klines.length - 1;
-                        const prevIdx = currIdx - 1;
-
-                        const currVol = volumes[currIdx];
-                        const prevVol = volumes[prevIdx];
-                        const currOpen = opens[currIdx];
-                        const currHigh = highs[currIdx];
-                        const currLow = lows[currIdx];
-                        const currClose = closes[currIdx];
-                        const prevClose = closes[prevIdx];
-
-                        // --- Condition (1): Current volume > Prev volume * 1.3 ---
-                        if (!(currVol > prevVol * 0.5)) return null;
-
-                        // --- Condition (2): Absolute price change > 1% ---
-                        const closeChgPct = ((currClose - prevClose) / prevClose) * 100;
-                        if (Math.abs(closeChgPct) <= 1.0) return null;
-
-                        const isGreen = currClose >= currOpen;
-                        const isRed = !isGreen;
-
-                        // --- Condition (3): Wick Rule ---
-                        const upperWick = currHigh - Math.max(currOpen, currClose);
-                        const lowerWick = Math.min(currOpen, currClose) - currLow;
-
-                        if (isGreen && !(lowerWick > upperWick)) return null;
-                        if (isRed && !(upperWick > lowerWick)) return null;
-
-                        // --- Unified Evaluation across SMA (8, 20, 50) and BB (20) ---
-                        const maxAllowedDist = 0.15 * Math.abs(closeChgPct);
-                        let hitType = null;
-                        let bandFlat = false;
-
-                        const periodsToTest = [8, 20, 50];
-
-                        for (let p of periodsToTest) {
-                            const smaArr = calculateSMA(closes, p);
-                            const currSMA = smaArr[currIdx];
-                            const prevSMA = smaArr[prevIdx];
-                            if (currSMA === null) continue;
-
-                            if (isGreen) {
-                                // 4a check for SMA
-                                const distFromSMA = (Math.abs(currClose - currSMA) / currClose) * 100;
-                                if (currOpen < currSMA && currClose < currSMA && currHigh > currSMA && distFromSMA <= maxAllowedDist) {
-                                    hitType = `SMA ${p}`;
-                                    break;
-                                }
-                            } else {
-                                // 4c check for SMA
-                                const distFromSMA = (Math.abs(currClose - currSMA) / currClose) * 100;
-                                if (currOpen > currSMA && currClose > currSMA && currLow < currSMA && distFromSMA <= maxAllowedDist) {
-                                    hitType = `SMA ${p}`;
-                                    break;
-                                }
-                            }
-                        }
-
-                        // If no SMA condition triggered, check Bollinger Bands (20 period)
-                        if (!hitType) {
-                            const bb = calculateBollingerBands(closes, 20, 2);
-                            const currUpper = bb.upper[currIdx];
-                            const prevUpper = bb.upper[prevIdx];
-                            const currLower = bb.lower[currIdx];
-                            const prevLower = bb.lower[prevIdx];
-
-                            if (currUpper !== null && currLower !== null) {
-                                if (isGreen) {
-                                    // 4b check for BB
-                                    const distFromUpper = (Math.abs(currClose - currUpper) / currClose) * 100;
-                                    if (currOpen < currUpper && currClose < currUpper && currHigh > currUpper && distFromUpper <= maxAllowedDist) {
-                                        hitType = 'BB';
-                                    }
-                                } else {
-                                    // 4d check for BB
-                                    const distFromLower = (Math.abs(currClose - currLower) / currClose) * 100;
-                                    if (currOpen > currLower && currClose > currLower && currLow < currLower && distFromLower <= maxAllowedDist) {
-                                        hitType = 'BB';
-                                    }
-                                }
-
-                                // Band Flatness rule check:
-                                // Green candle & Upper BB not increasing (currUpper <= prevUpper) -> TRUE
-                                // Red candle & Lower BB not decreasing (currLower >= prevLower) -> TRUE
-                                if (isGreen && currUpper <= prevUpper) {
-                                    bandFlat = true;
-                                } else if (isRed && currLower >= prevLower) {
-                                    bandFlat = true;
-                                }
-                            }
-                        }
-
-                        // If neither SMA nor BB criteria matched
-                        if (!hitType) return null;
-
-                        const volChgPct = ((currVol - prevVol) / prevVol) * 100;
-
-                        return {
-                            symbol: symbol,
-                            priceChg: closeChgPct,
-                            volChg: volChgPct,
-                            hitType: hitType,
-                            bandFlat: bandFlat
-                        };
-
-                    } catch (err) {
-                        console.error(`Error scanning ${symbol}:`, err);
-                        return null;
-                    }
-                });
-
-                const batchResults = await Promise.all(batchPromises);
-
-                batchResults.forEach(res => {
-                    if (res !== null) matchedResults.push(res);
-                });
-
-                // Update Progress Bar
-                const scannedCount = Math.min(i + batchSize, totalSymbols);
-                const percent = (scannedCount / totalSymbols) * 100;
-                progressBar.style.width = `${percent}%`;
-                progressCount.innerText = `${scannedCount} / ${totalSymbols}`;
-
-                renderTable();
-            }
-
-            progressText.innerText = 'Scan Complete!';
-
-        } catch (error) {
-            console.error('Scan Error:', error);
-            progressText.innerText = 'Scan failed. Check console.';
-        } finally {
-            scanBtn.disabled = false;
+          const parsed = JSON.parse(reader.result);
+          Object.assign(state, defaultState(), parsed);
+          saveState();
+          syncInputsFromState();
+          renderSecAPairs();
+          renderSecBSignals();
+          renderSecCLists();
+        } catch (err) {
+          alert("Invalid JSON file: " + err.message);
         }
+      };
+      reader.readAsText(file);
     }
 
-    // Render Table & Sort Functionality
-    function renderTable() {
-        const resultsTable = document.getElementById('resultsTable');
+    function parseTs(val) {
+      if (!val) return NaN;
+      const num = Number(val);
+      if (!Number.isNaN(num) && String(val).trim().match(/^\d+$/)) return num;
+      const d = Date.parse(String(val).trim());
+      return Number.isNaN(d) ? NaN : d;
+    }
 
-        if (matchedResults.length === 0) {
-            resultsTable.innerHTML = `<tr><td colspan="5" class="empty-state">No symbols matched the criteria.</td></tr>`;
-            return;
+    function isoUtc(ms) {
+      if (!ms || Number.isNaN(ms)) return "";
+      return new Date(Number(ms)).toISOString();
+    }
+
+    function syncInputsFromState() {
+      document.getElementById("globalExitRule").value = state.exitRule || "Z_PROP75";
+      if (state.trainStartMs) {
+        document.getElementById("secATrainStartOut").value = isoUtc(state.trainStartMs);
+        document.getElementById("secBStartTs").value = isoUtc(state.trainStartMs);
+        document.getElementById("secCTrainStart").value = isoUtc(state.trainStartMs);
+      }
+      if (state.liveStartMs) {
+        document.getElementById("secALiveStartOut").value = isoUtc(state.liveStartMs);
+        document.getElementById("secBLiveStartTs").value = isoUtc(state.liveStartMs);
+      }
+      if (state.screenedPairs.length > 0) {
+        const pairStr = state.screenedPairs.map(p => p.pair).join(",");
+        document.getElementById("secAPairsOut").value = pairStr;
+        if (!document.getElementById("secBPairsInput").value.trim()) {
+          document.getElementById("secBPairsInput").value = pairStr;
         }
+        document.getElementById("secAConfigOut").value = JSON.stringify({
+          trainStart: isoUtc(state.trainStartMs),
+          liveStart: isoUtc(state.liveStartMs),
+          pairs: state.screenedPairs
+        });
+      }
+    }
 
-        let html = '';
-        matchedResults.forEach(item => {
-            const priceClass = item.priceChg >= 0 ? 'text-green' : 'text-red';
-            const priceSign = item.priceChg >= 0 ? '+' : '';
-            const bandBadge = item.bandFlat ? '<span class="badge-true">TRUE</span>' : '-';
+    function syncSecBFromSecA() {
+      if (!state.screenedPairs.length) {
+        alert("Run Section A first or load sample session.");
+        return;
+      }
+      document.getElementById("secBPairsInput").value = state.screenedPairs.map(p => p.pair).join(",");
+      document.getElementById("secBStartTs").value = isoUtc(state.trainStartMs);
+      document.getElementById("secBLiveStartTs").value = isoUtc(state.liveStartMs);
+    }
 
-            html += `
-                <tr>
-                    <td><strong>${item.symbol}</strong></td>
-                    <td class="${priceClass}">${priceSign}${item.priceChg.toFixed(2)}%</td>
-                    <td class="text-green">+${item.volChg.toFixed(1)}%</td>
-                    <td><span class="badge-type">${item.hitType}</span></td>
-                    <td>${bandBadge}</td>
-                </tr>
-            `;
+    // Binance USD-M Futures API helpers
+    async function fetchBinance24hTickers() {
+      const resp = await fetch("https://fapi.binance.com/fapi/v1/ticker/24hr");
+      if (!resp.ok) throw new Error(`24hr ticker HTTP ${resp.status}`);
+      return await resp.json();
+    }
+
+    async function fetchKlines(symbol, startTimeMs, limit = 1000) {
+      const params = new URLSearchParams({
+        symbol,
+        interval: "1h",
+        limit: String(Math.min(1500, limit))
+      });
+      if (startTimeMs && !Number.isNaN(startTimeMs)) {
+        params.set("startTime", String(Math.floor(startTimeMs)));
+      }
+      const url = `https://fapi.binance.com/fapi/v1/klines?${params.toString()}`;
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error(`${symbol} klines HTTP ${resp.status}`);
+      const rows = await resp.json();
+      return rows.map(r => ({
+        openTime: Number(r[0]),
+        open: Number(r[1]),
+        high: Number(r[2]),
+        low: Number(r[3]),
+        close: Number(r[4]),
+        quoteVolume: Number(r[7]),
+        closeTime: Number(r[6])
+      }));
+    }
+
+    async function fetchAllKlinesFromStart(symbol, startTimeMs) {
+      let all = [];
+      let cursor = startTimeMs;
+      for (let page = 0; page < 8; page++) {
+        const chunk = await fetchKlines(symbol, cursor, 1000);
+        if (!chunk.length) break;
+        for (const bar of chunk) {
+          if (!all.length || bar.openTime > all[all.length - 1].openTime) {
+            all.push(bar);
+          }
+        }
+        if (chunk.length < 1000) break;
+        cursor = chunk[chunk.length - 1].openTime + HOUR_MS;
+      }
+      return all;
+    }
+
+    async function mapPool(items, concurrency, fn, onProgress) {
+      const results = new Array(items.length);
+      let idx = 0, completed = 0;
+      async function worker() {
+        while (idx < items.length && !stopSecAScan) {
+          const i = idx++;
+          try {
+            results[i] = await fn(items[i], i);
+          } catch (e) {
+            results[i] = { error: e.message };
+          }
+          completed++;
+          onProgress?.(completed, items.length);
+        }
+      }
+      const workers = Array.from({ length: Math.max(1, concurrency) }, worker);
+      await Promise.all(workers);
+      return results;
+    }
+
+    // Statistical & Cointegration Math (ADF residual p-value approximation + OLS + Half-life + Beta Drift)
+    function mean(arr) {
+      let s = 0, n = 0;
+      for (const v of arr) if (Number.isFinite(v)) { s += v; n++; }
+      return n ? s / n : NaN;
+    }
+
+    function std(arr, ddof = 0) {
+      const m = mean(arr);
+      let s = 0, n = 0;
+      for (const v of arr) if (Number.isFinite(v)) { const d = v - m; s += d * d; n++; }
+      return n > ddof ? Math.sqrt(s / (n - ddof)) : NaN;
+    }
+
+    function logReturns(closes) {
+      const r = new Array(closes.length).fill(NaN);
+      for (let i = 1; i < closes.length; i++) {
+        if (closes[i] > 0 && closes[i - 1] > 0) r[i] = Math.log(closes[i] / closes[i - 1]);
+      }
+      return r;
+    }
+
+    function pearsonCorr(a, b) {
+      const pairs = [];
+      for (let i = 0; i < Math.min(a.length, b.length); i++) {
+        if (Number.isFinite(a[i]) && Number.isFinite(b[i])) pairs.push([a[i], b[i]]);
+      }
+      const n = pairs.length;
+      if (n < 30) return NaN;
+      const ma = mean(pairs.map(p => p[0])), mb = mean(pairs.map(p => p[1]));
+      let num = 0, da = 0, db = 0;
+      for (const [x, y] of pairs) {
+        const dx = x - ma, dy = y - mb;
+        num += dx * dy; da += dx * dx; db += dy * dy;
+      }
+      return (da > 0 && db > 0) ? num / Math.sqrt(da * db) : NaN;
+    }
+
+    // ADF test on spread residuals: delta_s_t = gamma * s_{t-1} + eps_t
+    function adfApproxPValue(spread) {
+      const n = spread.length;
+      if (n < 40) return 1.0;
+      const lag = spread.slice(0, n - 1);
+      const ds = [];
+      for (let i = 1; i < n; i++) ds.push(spread[i] - spread[i - 1]);
+      const ml = mean(lag), md = mean(ds);
+      let sxx = 0, sxy = 0;
+      for (let i = 0; i < lag.length; i++) {
+        const dx = lag[i] - ml;
+        sxx += dx * dx;
+        sxy += dx * (ds[i] - md);
+      }
+      if (sxx <= 1e-14) return 1.0;
+      const gamma = sxy / sxx;
+      let rss = 0;
+      for (let i = 0; i < lag.length; i++) {
+        const pred = gamma * (lag[i] - ml);
+        const err = (ds[i] - md) - pred;
+        rss += err * err;
+      }
+      const se = Math.sqrt(Math.max(rss / Math.max(1, lag.length - 2), 1e-18) / sxx);
+      const tStat = gamma / se;
+      // MacKinnon-style critical approximation for Engle-Granger cointegration residuals
+      if (tStat <= -3.90) return 0.005;
+      if (tStat <= -3.34) return 0.020;
+      if (tStat <= -3.05) return 0.045;
+      if (tStat <= -2.57) return 0.12;
+      return Math.min(1.0, 0.5 + 0.15 * Math.min(3, Math.max(-3, tStat)));
+    }
+
+    function fitOlsBeta(x, y) {
+      const mx = mean(x), my = mean(y);
+      let vx = 0, cov = 0;
+      for (let i = 0; i < x.length; i++) {
+        const dx = x[i] - mx;
+        vx += dx * dx;
+        cov += dx * (y[i] - my);
+      }
+      if (vx <= 1e-14) return null;
+      const beta = cov / vx;
+      const alpha = my - beta * mx;
+      return { alpha, beta };
+    }
+
+    function evaluatePairCandidate(symA, barsA, symB, barsB, corrVal) {
+      // Align by openTime
+      const mapB = new Map(barsB.map(b => [b.openTime, b]));
+      const alignedA = [], alignedB = [];
+      for (const a of barsA) {
+        const b = mapB.get(a.openTime);
+        if (b && a.close > 0 && b.close > 0) {
+          alignedA.push(a);
+          alignedB.push(b);
+        }
+      }
+      if (alignedA.length < Math.floor(TRAIN_BARS * 0.90)) return null;
+      const y = alignedA.map(b => Math.log(b.close));
+      const x = alignedB.map(b => Math.log(b.close));
+      const fit = fitOlsBeta(x, y);
+      if (!fit || fit.beta < 0.25 || fit.beta > 4.0) return null;
+
+      const spread = y.map((yi, idx) => yi - (fit.alpha + fit.beta * x[idx]));
+      const pval = adfApproxPValue(spread);
+      if (pval > MAX_PVALUE) return null;
+
+      // Half-life in hours (1 bar = 1h)
+      const lag = spread.slice(0, -1);
+      const ds = spread.slice(1).map((v, i) => v - lag[i]);
+      const ml = mean(lag), md = mean(ds);
+      let vlag = 0, covld = 0;
+      for (let i = 0; i < lag.length; i++) {
+        const dl = lag[i] - ml;
+        vlag += dl * dl;
+        covld += dl * (ds[i] - md);
+      }
+      if (vlag <= 1e-14) return null;
+      const phi = covld / vlag;
+      if (phi >= 0) return null;
+      const hlHours = -Math.LN2 / phi;
+      if (hlHours < MIN_HL_HOURS || hlHours > MAX_HL_HOURS) return null;
+
+      // Split-half static beta drift <= 0.08
+      const mid = Math.floor(x.length / 2);
+      const f1 = fitOlsBeta(x.slice(0, mid), y.slice(0, mid));
+      const f2 = fitOlsBeta(x.slice(mid), y.slice(mid));
+      if (!f1 || !f2) return null;
+      const drift = Math.abs(f2.beta - f1.beta);
+      if (drift > MAX_BETA_DRIFT) return null;
+
+      return {
+        pair: `${symA}/${symB}`,
+        assetA: symA,
+        assetB: symB,
+        corr: Number(corrVal.toFixed(4)),
+        pval: Number(pval.toFixed(4)),
+        alpha: Number(fit.alpha.toFixed(5)),
+        beta: Number(fit.beta.toFixed(4)),
+        drift: Number(drift.toFixed(4)),
+        halfLife: Number(hlHours.toFixed(2)),
+        trainStart: isoUtc(alignedA[0].openTime),
+        liveStart: isoUtc(alignedA[alignedA.length - 1].openTime + HOUR_MS)
+      };
+    }
+
+    async function runSectionA() {
+      stopSecAScan = false;
+      const size = Math.min(330, Math.max(30, Number(document.getElementById("secAUniverseSize").value) || 300));
+      const exclSet = new Set(
+        document.getElementById("secAExclude").value
+          .split(",")
+          .map(s => s.trim().toUpperCase())
+          .filter(Boolean)
+      );
+      const conc = Math.min(15, Math.max(2, Number(document.getElementById("secAConcurrency").value) || 6));
+
+      document.getElementById("btnRunSecA").disabled = true;
+      document.getElementById("btnStopSecA").disabled = false;
+      document.getElementById("secAStatus").textContent = "Fetching 24h USD-M perpetual tickers...";
+
+      try {
+        const tickers = await fetchBinance24hTickers();
+        const perps = tickers
+          .filter(t => t.symbol && t.symbol.endsWith("USDT") && !t.symbol.includes("_") && !exclSet.has(t.symbol))
+          .sort((a, b) => Number(b.quoteVolume || 0) - Number(a.quoteVolume || 0))
+          .slice(0, size)
+          .map(t => t.symbol);
+
+        document.getElementById("secAStatus").textContent = `Fetching 1h klines for ${perps.length} symbols...`;
+        const neededBars = TRAIN_BARS + WARMUP_BARS + ROLL_LOOKBACK;
+        const klineMap = new Map();
+
+        await mapPool(perps, conc, async (sym) => {
+          const bars = await fetchKlines(sym, null, Math.min(1500, neededBars + 10));
+          if (bars.length >= TRAIN_BARS + WARMUP_BARS) {
+            klineMap.set(sym, bars.slice(-(TRAIN_BARS + WARMUP_BARS)));
+          }
+        }, (done, total) => {
+          document.getElementById("secAProgress").style.width = `${Math.round((done / total) * 60)}%`;
+          document.getElementById("secAStatus").textContent = `Fetched klines: ${done}/${total} symbols...`;
         });
 
-        resultsTable.innerHTML = html;
-    }
-
-    function sortTable(column) {
-        if (matchedResults.length === 0) return;
-
-        if (currentSortColumn === column) {
-            currentSortAsc = !currentSortAsc;
-        } else {
-            currentSortColumn = column;
-            currentSortAsc = false; // Default to descending sort
+        const validSyms = Array.from(klineMap.keys());
+        const retMap = new Map();
+        for (const sym of validSyms) {
+          const trainBars = klineMap.get(sym).slice(0, TRAIN_BARS);
+          retMap.set(sym, logReturns(trainBars.map(b => b.close)));
         }
 
-        matchedResults.sort((a, b) => {
-            let valA = a[column];
-            let valB = b[column];
-
-            if (typeof valA === 'boolean') {
-                valA = valA ? 1 : 0;
-                valB = valB ? 1 : 0;
+        const candidates = [];
+        for (let i = 0; i < validSyms.length; i++) {
+          for (let j = i + 1; j < validSyms.length; j++) {
+            const c = pearsonCorr(retMap.get(validSyms[i]), retMap.get(validSyms[j]));
+            if (Number.isFinite(c) && c >= MIN_CORR && c <= MAX_CORR) {
+              candidates.push([validSyms[i], validSyms[j], c]);
             }
+          }
+        }
+        candidates.sort((a, b) => b[2] - a[2]);
 
-            if (typeof valA === 'string') {
-                return currentSortAsc ? valA.localeCompare(valB) : valB.localeCompare(valA);
-            }
+        document.getElementById("secAStatus").textContent = `Testing ${candidates.length} correlated pairs for cointegration, HL & beta drift...`;
+        const selected = [];
+        for (let idx = 0; idx < candidates.length; idx++) {
+          if (stopSecAScan) break;
+          const [sA, sB, cVal] = candidates[idx];
+          const trainA = klineMap.get(sA).slice(0, TRAIN_BARS);
+          const trainB = klineMap.get(sB).slice(0, TRAIN_BARS);
+          const res = evaluatePairCandidate(sA, trainA, sB, trainB, cVal);
+          if (res) selected.push(res);
+          if (idx % 10 === 0) {
+            document.getElementById("secAProgress").style.width = `${60 + Math.round((idx / Math.max(1, candidates.length)) * 40)}%`;
+          }
+        }
 
-            return currentSortAsc ? valA - valB : valB - valA;
+        selected.sort((a, b) => (a.pval - b.pval) || (a.drift - b.drift) || (b.corr - a.corr));
+        state.screenedPairs = selected;
+
+        if (selected.length > 0 && klineMap.has(selected[0].assetA)) {
+          const b0 = klineMap.get(selected[0].assetA);
+          state.trainStartMs = b0[0].openTime;
+          state.liveStartMs = b0[TRAIN_BARS].openTime;
+        }
+
+        document.getElementById("secAProgress").style.width = "100%";
+        document.getElementById("secAStatus").textContent =
+          `Done (${stopSecAScan ? "Stopped Early" : "Complete"}): ${selected.length} qualifying pairs out of ${candidates.length} correlated pairs across ${validSyms.length} symbols.`;
+        saveState();
+        syncInputsFromState();
+        renderSecAPairs();
+      } catch (err) {
+        document.getElementById("secAStatus").textContent = `Scan error: ${err.message}`;
+      } finally {
+        document.getElementById("btnRunSecA").disabled = false;
+        document.getElementById("btnStopSecA").disabled = true;
+      }
+    }
+
+    function loadSampleDailyScan() {
+      const now = Date.now();
+      const trainStart = now - (TRAIN_BARS + WARMUP_BARS) * HOUR_MS;
+      const liveStart = now - WARMUP_BARS * HOUR_MS;
+      state.trainStartMs = trainStart;
+      state.liveStartMs = liveStart;
+      state.screenedPairs = [
+        { pair: "ONDOUSDT/JTOUSDT", assetA: "ONDOUSDT", assetB: "JTOUSDT", corr: 0.8742, pval: 0.0041, alpha: 0.0124, beta: 1.124, drift: 0.031, halfLife: 6.4, trainStart: isoUtc(trainStart), liveStart: isoUtc(liveStart) },
+        { pair: "KAIAUSDT/GIGGLEUSDT", assetA: "KAIAUSDT", assetB: "GIGGLEUSDT", corr: 0.8519, pval: 0.0082, alpha: -0.0085, beta: 0.942, drift: 0.044, halfLife: 9.2, trainStart: isoUtc(trainStart), liveStart: isoUtc(liveStart) },
+        { pair: "GIGGLEUSDT/HEMIUSDT", assetA: "GIGGLEUSDT", assetB: "HEMIUSDT", corr: 0.8365, pval: 0.0125, alpha: 0.0041, beta: 1.085, drift: 0.052, halfLife: 11.8, trainStart: isoUtc(trainStart), liveStart: isoUtc(liveStart) }
+      ];
+      saveState();
+      syncInputsFromState();
+      renderSecAPairs();
+      document.getElementById("secAStatus").textContent = "Loaded sample session timestamps & pairs (ready for Section B & C).";
+    }
+
+    function renderSecAPairs() {
+      const filter = document.getElementById("secAFilter").value;
+      const list = state.screenedPairs.filter(p => {
+        if (filter === "HL12") return p.halfLife <= 12;
+        if (filter === "DRIFT05") return p.drift <= 0.05;
+        return true;
+      });
+      const tbody = document.getElementById("secATableBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="10" class="muted">No pairs match current filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((p, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${p.pair}</strong></td>
+          <td>${p.corr.toFixed(4)}</td>
+          <td>${p.pval.toFixed(4)}</td>
+          <td>${p.alpha}</td>
+          <td>${p.beta}</td>
+          <td>${p.drift}</td>
+          <td>${p.halfLife}</td>
+          <td class="mono">${p.trainStart || isoUtc(state.trainStartMs)}</td>
+          <td class="mono">${p.liveStart || isoUtc(state.liveStartMs)}</td>
+        </tr>
+      `).join("");
+    }
+
+    // Compute rolling 96-bar indicators along aligned bars
+    function computeSpreadSeries(barsA, barsB, alpha, beta) {
+      const mapB = new Map(barsB.map(b => [b.openTime, b]));
+      const rows = [];
+      for (const a of barsA) {
+        const b = mapB.get(a.openTime);
+        if (b && a.close > 0 && b.close > 0) {
+          rows.push({
+            openTime: a.openTime,
+            openA: a.open, highA: a.high, lowA: a.low, closeA: a.close, volA: a.quoteVolume,
+            openB: b.open, highB: b.high, lowB: b.low, closeB: b.close, volB: b.quoteVolume,
+            spread: Math.log(a.close) - (alpha + beta * Math.log(b.close))
+          });
+        }
+      }
+      const n = rows.length;
+      const z = new Array(n).fill(NaN);
+      const sd = new Array(n).fill(NaN);
+      const maxImp = new Array(n).fill(0);
+      const ra = new Array(n).fill(0);
+      const rb = new Array(n).fill(0);
+
+      for (let t = 1; t < n; t++) {
+        ra[t] = rows[t - 1].closeA > 0 ? (rows[t].closeA - rows[t - 1].closeA) / rows[t - 1].closeA : 0;
+        rb[t] = rows[t - 1].closeB > 0 ? (rows[t].closeB - rows[t - 1].closeB) / rows[t - 1].closeB : 0;
+      }
+
+      // Rolling 96 lookback (shifted by 1, min_periods = 48)
+      for (let t = 1; t < n; t++) {
+        const start = Math.max(0, t - ROLL_LOOKBACK);
+        const end = t; // exclusive -> shifted by 1
+        const sliceS = [];
+        for (let k = start; k < end; k++) sliceS.push(rows[k].spread);
+        if (sliceS.length >= MIN_P_ROLL) {
+          const m = mean(sliceS);
+          const s = std(sliceS, 1);
+          if (Number.isFinite(s) && s > 0) {
+            sd[t] = s;
+            z[t] = (rows[t].spread - m) / s;
+          }
+        }
+
+        const sliceRa = [], sliceRb = [];
+        for (let k = start; k < end; k++) {
+          if (k > 0) {
+            sliceRa.push(ra[k]);
+            sliceRb.push(rb[k]);
+          }
+        }
+        const va = sliceRa.length >= MIN_P_ROLL ? std(sliceRa, 1) : NaN;
+        const vb = sliceRb.length >= MIN_P_ROLL ? std(sliceRb, 1) : NaN;
+        const impA = (Number.isFinite(va) && va > 0) ? Math.abs(ra[t]) / va : 0;
+        const impB = (Number.isFinite(vb) && vb > 0) ? Math.abs(rb[t]) / vb : 0;
+        const impSp = (Number.isFinite(sd[t]) && sd[t] > 0) ? Math.abs(rows[t].spread - rows[t - 1].spread) / sd[t] : 0;
+        maxImp[t] = Math.max(impA, impB, impSp);
+      }
+
+      return { rows, z, sd, maxImp, ra, rb };
+    }
+
+    function parsePairsInput(rawText) {
+      const trimmed = rawText.trim();
+      if (!trimmed) return [];
+      if (trimmed.startsWith("{")) {
+        try {
+          const obj = JSON.parse(trimmed);
+          if (Array.isArray(obj.pairs)) return obj.pairs;
+        } catch {}
+      }
+      const lookup = new Map(state.screenedPairs.map(p => [p.pair.toUpperCase(), p]));
+      return trimmed.split(/[\s,]+/).map(s => s.trim().toUpperCase()).filter(Boolean).map(tok => {
+        if (lookup.has(tok)) return lookup.get(tok);
+        const parts = tok.split("/");
+        return {
+          pair: tok,
+          assetA: parts[0],
+          assetB: parts[1],
+          alpha: 0,
+          beta: 1.0,
+          corr: NaN,
+          pval: NaN,
+          drift: NaN,
+          halfLife: NaN
+        };
+      });
+    }
+
+    async function runSectionB() {
+      const startMs = parseTs(document.getElementById("secBStartTs").value);
+      const pairs = parsePairsInput(document.getElementById("secBPairsInput").value);
+      if (!pairs.length) {
+        alert("Enter at least one pair (e.g. ONDOUSDT/JTOUSDT).");
+        return;
+      }
+      if (Number.isNaN(startMs)) {
+        alert("Provide a valid Section A start timestamp so klines can be fetched from that exact date.");
+        return;
+      }
+
+      document.getElementById("secBStatus").textContent = `Fetching 1h klines from ${isoUtc(startMs)} for ${pairs.length} pairs...`;
+      const symSet = new Set();
+      for (const p of pairs) {
+        if (p.assetA) symSet.add(p.assetA);
+        if (p.assetB) symSet.add(p.assetB);
+      }
+
+      const barMap = new Map();
+      await mapPool(Array.from(symSet), 6, async (sym) => {
+        const bars = await fetchAllKlinesFromStart(sym, startMs);
+        barMap.set(sym, bars);
+      });
+
+      const exitRule = state.exitRule || "Z_PROP75";
+      const signals = [];
+      const diag = [];
+
+      for (const p of pairs) {
+        const bA = barMap.get(p.assetA) || [];
+        const bB = barMap.get(p.assetB) || [];
+        // If alpha/beta were not provided in manual paste, fit on first 576 bars
+        let alpha = p.alpha, beta = p.beta;
+        if ((!Number.isFinite(alpha) || !Number.isFinite(beta) || (alpha === 0 && beta === 1 && !p.corr)) && bA.length >= TRAIN_BARS) {
+          const y = bA.slice(0, TRAIN_BARS).map(x => Math.log(x.close));
+          const x = bB.slice(0, TRAIN_BARS).map(z => Math.log(z.close));
+          const fit = fitOlsBeta(x, y);
+          if (fit) { alpha = fit.alpha; beta = fit.beta; }
+        }
+
+        const { rows, z, sd, maxImp } = computeSpreadSeries(bA, bB, alpha, beta);
+        const lastIdx = rows.length - 1;
+        if (lastIdx < 2 || !Number.isFinite(z[lastIdx]) || !Number.isFinite(sd[lastIdx])) {
+          diag.push({
+            pair: p.pair, barTime: lastIdx >= 0 ? isoUtc(rows[lastIdx].openTime) : "N/A",
+            zNow: NaN, peakImp: 0, lag: 0, volOk: false, expNet: NaN,
+            status: "Insufficient 96-bar rolling history"
+          });
+          continue;
+        }
+
+        const rNow = rows[lastIdx];
+        const zNow = z[lastIdx];
+        const wantDir = zNow >= 2.0 ? -1 : (zNow <= -2.0 ? 1 : 0);
+
+        // Compute excursion peak impulse within current excursion streak
+        let excDir = 0, excPeakZ = 0, excPeakImp = 0, excPeakImpT = -1;
+        for (let k = 1; k <= lastIdx; k++) {
+          if (!Number.isFinite(z[k])) continue;
+          const d = z[k] >= 2.0 ? -1 : (z[k] <= -2.0 ? 1 : 0);
+          if (d === 0) {
+            excDir = 0; excPeakZ = 0; excPeakImp = 0; excPeakImpT = -1;
+          } else if (d !== excDir) {
+            excDir = d; excPeakZ = Math.abs(z[k]); excPeakImp = maxImp[k]; excPeakImpT = k;
+          } else {
+            if (maxImp[k] >= excPeakImp) { excPeakImp = maxImp[k]; excPeakImpT = k; }
+            excPeakZ = Math.max(excPeakZ, Math.abs(z[k]));
+          }
+        }
+
+        const shockLag = excPeakImpT >= 0 ? (lastIdx - excPeakImpT) : 999;
+        const vha = rNow.volA > rows[lastIdx - 1].volA;
+        const vhb = rNow.volB > rows[lastIdx - 1].volB;
+        const redA = rNow.closeA < rNow.openA, grnA = rNow.closeA > rNow.openA;
+        const redB = rNow.closeB < rNow.openB, grnB = rNow.closeB > rNow.openB;
+
+        const volC = wantDir === 1 ? (redA && vha && grnB && vhb) : (wantDir === -1 ? (redB && vhb && grnA && vha) : false);
+        const bothHigh = vha && vhb;
+
+        const bAbs = Math.abs(beta);
+        const wa = 1.0 / (1.0 + bAbs), wb = bAbs / (1.0 + bAbs);
+        const rtPair = (wa + wb) * 2.0 * COST_PER_SIDE;
+        const effExitZ = Math.max(0.35, 0.25 * excPeakZ);
+        const expNet = (((Math.abs(zNow) - effExitZ) * sd[lastIdx]) / (1.0 + bAbs)) - rtPair;
+
+        const refTgtZ = exitRule === "Z_PROP75" ? effExitZ : 0.50;
+        const distToTgt = Math.max(0.25, Math.abs(zNow) - refTgtZ);
+        const advStopMag = Math.abs(zNow) + 0.50 * distToTgt;
+        const advZStop = wantDir === 1 ? -advStopMag : advStopMag;
+
+        const baseOk = wantDir !== 0 && Math.abs(zNow) <= 6.0 && excPeakImp >= 3.0 && shockLag <= MAX_SHOCK_LAG && expNet >= MIN_EXP_NET;
+
+        let chosenVariant = null;
+        if (baseOk && volC) chosenVariant = "V2_TWO_LEG_VOL_C";
+        else if (baseOk && bothHigh) chosenVariant = "V3_TWO_LEG_BOTH_HIGH";
+
+        const reasons = [];
+        if (wantDir === 0) reasons.push("|z| < 2.0");
+        else if (Math.abs(zNow) > 6.0) reasons.push("|z| > 6.0");
+        if (excPeakImp < 3.0) reasons.push(`imp ${excPeakImp.toFixed(2)} < 3.0`);
+        if (shockLag > MAX_SHOCK_LAG) reasons.push(`lag ${shockLag} > 1`);
+        if (expNet < MIN_EXP_NET) reasons.push(`expNet ${expNet.toFixed(4)} < 0.025`);
+        if (!bothHigh) reasons.push("vol not both high");
+        else if (!volC) reasons.push("VOL_C false -> V3 eligible");
+
+        diag.push({
+          pair: p.pair,
+          barTime: isoUtc(rNow.openTime),
+          zNow,
+          peakImp: excPeakImp,
+          lag: shockLag,
+          volOk: volC ? "VOL_C + BOTH" : (bothHigh ? "BOTH_HIGH" : "NO"),
+          expNet,
+          status: chosenVariant ? `SIGNAL (${chosenVariant})` : reasons.join("; ")
         });
 
-        renderTable();
-    }
-</script>
+        if (chosenVariant) {
+          signals.push({
+            variant: chosenVariant,
+            pair: p.pair,
+            side: wantDir === 1 ? "LONG" : "SHORT",
+            barTime: isoUtc(rNow.openTime),
+            zNow: Number(zNow.toFixed(2)),
+            peakImp: Number(excPeakImp.toFixed(2)),
+            shockLag,
+            expNet: Number(expNet.toFixed(4)),
+            targetZ: Number(refTgtZ.toFixed(2)),
+            advZStop: Number(advZStop.toFixed(2)),
+            reasons: `|z| in [2,6], imp>=3, lag<=${MAX_SHOCK_LAG}, expNet>=${MIN_EXP_NET}, ${volC ? "VOL_C" : "BOTH_HIGH"}`
+          });
+        }
+      }
 
+      state.lastSignals = signals;
+      state.lastDiag = diag;
+      saveState();
+      renderSecBSignals();
+      document.getElementById("secBStatus").textContent =
+        `Hourly scan complete across ${pairs.length} pairs (${exitRule}). Active signals on latest bar: ${signals.length}.`;
+    }
+
+    function renderSecBSignals() {
+      const tbody = document.getElementById("secBSignalsBody");
+      if (!state.lastSignals.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="muted">No active entry signals on current bar.</td></tr>`;
+      } else {
+        tbody.innerHTML = state.lastSignals.map((s, idx) => {
+          const vBadge = s.variant.startsWith("V2")
+            ? `<span class="badge b-v2">V2_VOL_C</span>`
+            : `<span class="badge b-v3">V3_BOTH_HIGH</span>`;
+          const sBadge = s.side === "LONG"
+            ? `<span class="badge b-long">LONG</span>`
+            : `<span class="badge b-short">SHORT</span>`;
+          return `
+            <tr>
+              <td>${vBadge}</td>
+              <td><strong>${s.pair}</strong></td>
+              <td>${sBadge}</td>
+              <td class="mono">${s.barTime}</td>
+              <td>${s.zNow}</td>
+              <td>${s.peakImp}</td>
+              <td>${s.shockLag}</td>
+              <td>${s.expNet}</td>
+              <td>${s.targetZ}</td>
+              <td>${s.advZStop}</td>
+              <td>${s.reasons}</td>
+              <td><button class="small success" onclick="promoteSignal(${idx})">Track Paper</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const dBody = document.getElementById("secBDiagBody");
+      if (!state.lastDiag.length) {
+        dBody.innerHTML = `<tr><td colspan="8" class="muted">No diagnostics yet.</td></tr>`;
+      } else {
+        dBody.innerHTML = state.lastDiag.map(d => `
+          <tr>
+            <td><strong>${d.pair}</strong></td>
+            <td class="mono">${d.barTime}</td>
+            <td>${Number.isFinite(d.zNow) ? d.zNow.toFixed(2) : "N/A"}</td>
+            <td>${Number.isFinite(d.peakImp) ? d.peakImp.toFixed(2) : "0.00"}</td>
+            <td>${d.lag}</td>
+            <td>${d.volOk}</td>
+            <td>${Number.isFinite(d.expNet) ? d.expNet.toFixed(4) : "N/A"}</td>
+            <td>${d.status}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function promoteSignal(idx) {
+      const s = state.lastSignals[idx];
+      if (!s) return;
+      document.getElementById("secCPair").value = s.pair;
+      document.getElementById("secCTrainStart").value = document.getElementById("secBStartTs").value || isoUtc(state.trainStartMs);
+      document.getElementById("secCEntryTime").value = s.barTime;
+      document.getElementById("secCSide").value = s.side;
+      document.getElementById("secCVariant").value = s.variant;
+      document.getElementById("secCZEntry").value = s.zNow;
+      addPaperTrade();
+    }
+
+    function addPaperTrade() {
+      const pairRaw = document.getElementById("secCPair").value.trim().toUpperCase();
+      const parts = pairRaw.split("/");
+      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+        alert("Enter pair in ASSET_A/ASSET_B format.");
+        return;
+      }
+      const trainStartMs = parseTs(document.getElementById("secCTrainStart").value);
+      const entryTimeMs = parseTs(document.getElementById("secCEntryTime").value);
+      if (Number.isNaN(trainStartMs) || Number.isNaN(entryTimeMs)) {
+        alert("Enter valid UTC timestamps for Training Start and Trade Entry.");
+        return;
+      }
+      const liveStartMs = trainStartMs + TRAIN_BARS * HOUR_MS;
+      const warmupEndMs = liveStartMs + WARMUP_BARS * HOUR_MS;
+      document.getElementById("secCWindowInfo").value =
+        `Train: ${isoUtc(trainStartMs).slice(0,16)} | Live+50w: ${isoUtc(liveStartMs).slice(0,16)} -> ${isoUtc(warmupEndMs).slice(0,16)}`;
+
+      const meta = state.screenedPairs.find(p => p.pair === pairRaw) || { alpha: 0, beta: 1.0 };
+      const side = document.getElementById("secCSide").value;
+      const variant = document.getElementById("secCVariant").value;
+      const alloc = Number(document.getElementById("secCAlloc").value) || 100;
+      const zEntryInput = document.getElementById("secCZEntry").value;
+
+      state.activeTrades.push({
+        id: "tr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        pair: pairRaw,
+        assetA: parts[0],
+        assetB: parts[1],
+        alpha: meta.alpha ?? 0,
+        beta: meta.beta ?? 1.0,
+        trainStartMs,
+        entryTimeMs,
+        side,
+        variant,
+        alloc,
+        manualZEntry: zEntryInput !== "" ? Number(zEntryInput) : null
+      });
+      saveState();
+      refreshPaperTrades();
+    }
+
+    async function refreshPaperTrades() {
+      if (!state.activeTrades.length) {
+        renderSecCLists();
+        return;
+      }
+      const earliestMs = Math.min(...state.activeTrades.map(t => t.trainStartMs));
+      const syms = new Set();
+      for (const t of state.activeTrades) {
+        syms.add(t.assetA);
+        syms.add(t.assetB);
+      }
+
+      document.getElementById("secCStatus").textContent = `Refreshing klines from ${isoUtc(earliestMs)} for ${state.activeTrades.length} active trade(s)...`;
+      const barMap = new Map();
+      await mapPool(Array.from(syms), 6, async (sym) => {
+        barMap.set(sym, await fetchAllKlinesFromStart(sym, earliestMs));
+      });
+
+      const exitRule = state.exitRule || "Z_PROP75";
+      const alerts = [];
+
+      for (const tr of state.activeTrades) {
+        const bA = barMap.get(tr.assetA) || [];
+        const bB = barMap.get(tr.assetB) || [];
+        let alpha = tr.alpha, beta = tr.beta;
+        if ((!Number.isFinite(alpha) || !Number.isFinite(beta) || (alpha === 0 && beta === 1)) && bA.length >= TRAIN_BARS) {
+          const y = bA.slice(0, TRAIN_BARS).map(x => Math.log(x.close));
+          const x = bB.slice(0, TRAIN_BARS).map(z => Math.log(z.close));
+          const fit = fitOlsBeta(x, y);
+          if (fit) { alpha = fit.alpha; beta = fit.beta; tr.alpha = alpha; tr.beta = beta; }
+        }
+
+        const { rows, z, ra, rb } = computeSpreadSeries(bA, bB, alpha, beta);
+        let entryIdx = rows.findIndex(r => r.openTime >= tr.entryTimeMs);
+        if (entryIdx < 0) entryIdx = Math.max(0, rows.length - 1);
+        const lastIdx = rows.length - 1;
+        const barsHeld = Math.max(0, lastIdx - entryIdx);
+        const pos = tr.side === "LONG" ? 1 : -1;
+
+        const zEntry = tr.manualZEntry !== null && Number.isFinite(tr.manualZEntry)
+          ? tr.manualZEntry
+          : (Number.isFinite(z[entryIdx]) ? z[entryIdx] : 0);
+        const zNow = Number.isFinite(z[lastIdx]) ? z[lastIdx] : NaN;
+
+        const bAbs = Math.abs(beta);
+        const wa = 1.0 / (1.0 + bAbs), wb = bAbs / (1.0 + bAbs);
+        const entryCost = (wa + wb) * COST_PER_SIDE;
+
+        let grossRet = 0, peakNet = -entryCost, maxDd = -entryCost;
+        for (let k = entryIdx + 1; k <= lastIdx; k++) {
+          const stepG = pos * (wa * ra[k] - wb * rb[k]);
+          grossRet = (1.0 + grossRet) * (1.0 + stepG) - 1.0;
+          const cNet = grossRet - entryCost;
+          peakNet = Math.max(peakNet, cNet);
+          maxDd = Math.min(maxDd, cNet - peakNet, cNet);
+        }
+        const netRet = grossRet - 2.0 * entryCost;
+        const netPnlUsd = tr.alloc * netRet;
+        const ddPct = Math.abs(maxDd) * 100.0;
+
+        const effExitZ = Math.max(0.35, 0.25 * Math.abs(zEntry));
+        const targetZ = exitRule === "Z_PROP75" ? effExitZ : 0.50;
+        const distToTgt = Math.max(0.25, Math.abs(zEntry) - targetZ);
+        const advStopMag = Math.abs(zEntry) + 0.50 * distToTgt;
+        const advZStop = pos === 1 ? -advStopMag : advStopMag;
+
+        // Evaluate exit conditions
+        let exitReason = null;
+        if (barsHeld >= 1 && Number.isFinite(zNow)) {
+          const hitTgt = pos === 1 ? (zNow >= -targetZ) : (zNow <= targetZ);
+          const hitChkpt = CHKPT_BARS.has(barsHeld) && (netRet <= 0.0) &&
+            (pos === 1 ? (zNow <= advZStop) : (zNow >= advZStop));
+          const hitStagnant = tr.variant.startsWith("V3") &&
+            barsHeld >= V3_STAGNANT_MIN_BARS &&
+            netRet < 0.0 &&
+            Math.abs(zNow) <= V3_STAGNANT_Z_RATIO * Math.abs(zEntry);
+          const hitMax = barsHeld >= MAX_HOLD_BARS;
+
+          if (hitTgt) exitReason = "TARGET";
+          else if (hitChkpt) exitReason = "CHKPT_CUT";
+          else if (hitStagnant) exitReason = "STAGNANT_EXIT";
+          else if (hitMax) exitReason = "MAX_24B";
+        }
+
+        tr.barsHeld = barsHeld;
+        tr.zEntry = Number(zEntry.toFixed(2));
+        tr.zNow = Number.isFinite(zNow) ? Number(zNow.toFixed(2)) : NaN;
+        tr.targetZ = Number(targetZ.toFixed(2));
+        tr.advZStop = Number(advZStop.toFixed(2));
+        tr.netPnlUsd = Number(netPnlUsd.toFixed(2));
+        tr.ddPct = Number(ddPct.toFixed(2));
+        tr.exitReason = exitReason;
+        tr.lastBarUtc = lastIdx >= 0 ? isoUtc(rows[lastIdx].openTime) : "";
+
+        if (exitReason) {
+          alerts.push(`${tr.pair} (${tr.side}, ${tr.variant}): EXIT SIGNAL -> <strong>${exitReason}</strong> (Net PnL: ${netPnlUsd >= 0 ? "+" : ""}$${netPnlUsd.toFixed(2)}, DD: ${ddPct.toFixed(2)}%)`);
+        }
+      }
+
+      saveState();
+      renderSecCLists(alerts);
+      document.getElementById("secCStatus").textContent =
+        `Refreshed ${state.activeTrades.length} active trade(s) under ${exitRule} (DUAL_CHKPT_50PCT + V3 stagnant rule).`;
+    }
+
+    function closeActiveTrade(idx) {
+      const tr = state.activeTrades[idx];
+      if (!tr) return;
+      state.activeTrades.splice(idx, 1);
+      state.closedTrades.unshift({
+        pair: tr.pair,
+        variant: tr.variant,
+        side: tr.side,
+        entryUtc: isoUtc(tr.entryTimeMs),
+        exitUtc: tr.lastBarUtc || new Date().toISOString(),
+        bars: tr.barsHeld ?? 0,
+        zEntry: tr.zEntry ?? 0,
+        zExit: tr.zNow ?? 0,
+        netPnlUsd: tr.netPnlUsd ?? 0,
+        ddPct: tr.ddPct ?? 0,
+        exitReason: tr.exitReason || "MANUAL_CLOSE"
+      });
+      saveState();
+      renderSecCLists();
+    }
+
+    function clearClosedTrades() {
+      state.closedTrades = [];
+      saveState();
+      renderSecCLists();
+    }
+
+    function renderSecCLists(alerts = []) {
+      const alertBox = document.getElementById("secCAlerts");
+      const activeAlerts = alerts.length
+        ? alerts
+        : state.activeTrades.filter(t => t.exitReason).map(t =>
+            `${t.pair} (${t.side}): EXIT SIGNAL -> <strong>${t.exitReason}</strong> (Net: $${t.netPnlUsd})`
+          );
+      alertBox.innerHTML = activeAlerts.length
+        ? `<div class="alert-banner">${activeAlerts.map(a => `<div>&bull; ${a}</div>`).join("")}</div>`
+        : "";
+
+      const aBody = document.getElementById("secCActiveBody");
+      if (!state.activeTrades.length) {
+        aBody.innerHTML = `<tr><td colspan="13" class="muted">No active paper trades.</td></tr>`;
+      } else {
+        aBody.innerHTML = state.activeTrades.map((t, idx) => {
+          const pnlCls = (t.netPnlUsd ?? 0) >= 0 ? "pos" : "neg";
+          const exitBadge = t.exitReason
+            ? `<span class="badge b-exit">${t.exitReason}</span>`
+            : `<span class="badge b-hold">HOLD</span>`;
+          return `
+            <tr>
+              <td><strong>${t.pair}</strong></td>
+              <td>${t.variant.split("_")[0]}</td>
+              <td>${t.side}</td>
+              <td class="mono">${isoUtc(t.entryTimeMs)}</td>
+              <td>${t.barsHeld ?? 0}</td>
+              <td>${t.zEntry ?? "-"}</td>
+              <td>${Number.isFinite(t.zNow) ? t.zNow : "-"}</td>
+              <td>${t.targetZ ?? "-"}</td>
+              <td>${t.advZStop ?? "-"}</td>
+              <td class="${pnlCls}"><strong>${(t.netPnlUsd ?? 0) >= 0 ? "+" : ""}$${(t.netPnlUsd ?? 0).toFixed(2)}</strong></td>
+              <td>${(t.ddPct ?? 0).toFixed(2)}%</td>
+              <td>${exitBadge}</td>
+              <td><button class="small danger" onclick="closeActiveTrade(${idx})">Close</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const cBody = document.getElementById("secCClosedBody");
+      if (!state.closedTrades.length) {
+        cBody.innerHTML = `<tr><td colspan="11" class="muted">No closed paper trades yet.</td></tr>`;
+      } else {
+        cBody.innerHTML = state.closedTrades.map(t => {
+          const pnlCls = t.netPnlUsd >= 0 ? "pos" : "neg";
+          return `
+            <tr>
+              <td><strong>${t.pair}</strong></td>
+              <td>${t.variant.split("_")[0]}</td>
+              <td>${t.side}</td>
+              <td class="mono">${t.entryUtc}</td>
+              <td class="mono">${t.exitUtc}</td>
+              <td>${t.bars}</td>
+              <td>${t.zEntry}</td>
+              <td>${t.zExit}</td>
+              <td class="${pnlCls}"><strong>${t.netPnlUsd >= 0 ? "+" : ""}$${t.netPnlUsd.toFixed(2)}</strong></td>
+              <td>${t.ddPct.toFixed(2)}%</td>
+              <td>${t.exitReason}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderTopKPIs() {
+      document.getElementById("kpiPairs").textContent = String(state.screenedPairs.length);
+      document.getElementById("kpiSignals").textContent = String(state.lastSignals.length);
+      document.getElementById("kpiOpen").textContent = String(state.activeTrades.length);
+      const alertCount = state.activeTrades.filter(t => t.exitReason).length;
+      document.getElementById("kpiExitAlerts").textContent = String(alertCount);
+
+      const pnls = state.closedTrades.map(t => Number(t.netPnlUsd) || 0);
+      const totalPnl = pnls.reduce((a, b) => a + b, 0);
+      const pnlEl = document.getElementById("kpiNetPnl");
+      pnlEl.textContent = `${totalPnl >= 0 ? "+" : ""}$${totalPnl.toFixed(2)}`;
+      pnlEl.className = "val " + (totalPnl >= 0 ? "pos" : "neg");
+
+      if (!pnls.length) {
+        document.getElementById("kpiStats").textContent = "0% | 0.00 | 0.00";
+        return;
+      }
+      const wins = pnls.filter(x => x > 0).length;
+      const wr = ((wins / pnls.length) * 100).toFixed(1);
+      const gp = pnls.filter(x => x > 0).reduce((a, b) => a + b, 0);
+      const gl = Math.abs(pnls.filter(x => x <= 0).reduce((a, b) => a + b, 0));
+      const pf = gl > 0 ? (gp / gl).toFixed(2) : (gp > 0 ? "999.0" : "0.00");
+      const m = mean(pnls);
+      const s = std(pnls, 1);
+      const sh = (s > 1e-12 && pnls.length > 1) ? ((m / s) * Math.sqrt(pnls.length)).toFixed(2) : "0.00";
+      document.getElementById("kpiStats").textContent = `${wr}% | ${pf} | ${sh}`;
+    }
+
+    // Boot
+    syncInputsFromState();
+    renderSecAPairs();
+    renderSecBSignals();
+    renderSecCLists();
+    renderTopKPIs();
+  </script>
 </body>
 </html>

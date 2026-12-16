@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hserus 3 v4v3v2</title>
+  <title>hserus3 v4v3v2</title>
   <style>
     :root {
       --bg: #0b0f17;
@@ -13,7 +13,6 @@
       --text: #e6edf7;
       --muted: #93a4be;
       --accent: #3b82f6;
-      --accent-2: #8b5cf6;
       --green: #10b981;
       --red: #ef4444;
       --amber: #f59e0b;
@@ -59,13 +58,12 @@
       padding: 8px 11px;
     }
     input, textarea { width: 100%; }
-    textarea { min-height: 68px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+    textarea { min-height: 64px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
     button {
       cursor: pointer;
       font-weight: 600;
       background: var(--accent);
       border-color: var(--accent);
-      transition: opacity 0.15s ease;
     }
     button:hover:not(:disabled) { opacity: 0.9; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -76,7 +74,7 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -87,7 +85,7 @@
       padding: 12px;
     }
     .kpi .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .kpi .val { font-size: 19px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    .kpi .val { font-size: 18px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
     .warn { color: var(--amber); }
@@ -149,7 +147,6 @@
       background: linear-gradient(90deg, var(--accent), var(--cyan));
       transition: width 0.2s ease;
     }
-
     .copy-box {
       background: var(--panel-2);
       border: 1px solid var(--border);
@@ -189,8 +186,6 @@
       background: var(--panel-2);
       color: var(--muted);
       font-weight: 600;
-      position: sticky;
-      top: 0;
     }
     tr:last-child td { border-bottom: none; }
     .badge {
@@ -200,14 +195,14 @@
       font-size: 11px;
       font-weight: 700;
     }
-    .b-v4 { background: rgba(139,92,246,0.2); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.45); }
     .b-v2 { background: rgba(16,185,129,0.2); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
     .b-v3 { background: rgba(59,130,246,0.2); color: #93c5fd; border: 1px solid rgba(59,130,246,0.45); }
+    .b-forming { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    .b-closed { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
     .b-exit { background: rgba(239,68,68,0.22); color: #fca5a5; border: 1px solid rgba(239,68,68,0.5); }
     .b-hold { background: rgba(148,163,184,0.16); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.35); }
     .b-long { background: rgba(16,185,129,0.16); color: #6ee7b7; }
     .b-short { background: rgba(245,158,11,0.18); color: #fcd34d; }
-
     .alert-banner {
       border-radius: 10px;
       padding: 10px 12px;
@@ -225,7 +220,7 @@
   <div class="container">
     <header>
       <div>
-        <h1>hserus 3 v4v3v2</h1>
+        <h1>hserus3 v4v3v2</h1>
         <div class="sub">Priority: <strong>V4 &gt; V2 &gt; V3</strong> &bull; <strong>DUAL_CHKPT_50PCT</strong> &bull; V3 Stagnant Exit &bull; Rolling Lookback: <strong>96</strong></div>
       </div>
       <div class="controls-row">
@@ -255,7 +250,7 @@
     <section class="card" id="secA">
       <div class="sec-head">
         <h2>Section A: Daily Universe &amp; Cointegration Scan ("Once a Day")</h2>
-        <span class="tag">576 Train + 50 Warmup = 626 (1h) Bars &bull; No Pair Cap</span>
+        <span class="tag">576 Train + 50 Warmup (1h) &bull; No Pair Cap</span>
       </div>
 
       <div class="form-grid">
@@ -301,14 +296,14 @@
       <div class="form-grid" style="margin-top:10px;">
         <div class="copy-box" style="margin-top:0;">
           <div class="copy-header">
-            <span>2. Train Start Timestamp (UTC ISO / ms)</span>
+            <span>2. Train Start Timestamp (Start of 576h Train)</span>
             <button class="secondary small" onclick="copyText('secATrainStartOut')">Copy</button>
           </div>
           <input type="text" id="secATrainStartOut" readonly class="mono" />
         </div>
         <div class="copy-box" style="margin-top:0;">
           <div class="copy-header">
-            <span>3. Live / Warmup Start Timestamp (UTC ISO / ms)</span>
+            <span>3. Live / Warmup Start Timestamp (After 576h Train)</span>
             <button class="secondary small" onclick="copyText('secALiveStartOut')">Copy</button>
           </div>
           <input type="text" id="secALiveStartOut" readonly class="mono" />
@@ -356,10 +351,10 @@
       <div class="form-grid">
         <label class="field">
           <span>Section A Start Timestamp (Train Start — Fetches From Here)</span>
-          <input type="text" id="secBStartTs" class="mono" placeholder="e.g. 2026-11-20T00:00:00.000Z" />
+          <input type="text" id="secBStartTs" class="mono" placeholder="e.g. 2026-11-20T13:00:00.000Z" />
         </label>
         <label class="field">
-          <span>Live / Warmup Start Timestamp (Optional Reference)</span>
+          <span>Live / Warmup Start Timestamp (Reference)</span>
           <input type="text" id="secBLiveStartTs" class="mono" placeholder="Auto-filled from Section A" />
         </label>
       </div>
@@ -374,7 +369,7 @@
         <button class="secondary" onclick="syncSecBFromSecA()">Pull From Section A</button>
       </div>
 
-      <div class="status-line" id="secBStatus">Idle — Paste pairs &amp; start timestamp from Section A and run scan.</div>
+      <div class="status-line" id="secBStatus">Idle — Paste pairs &amp; start timestamp from Section A and press Scan Hourly Opportunities.</div>
 
       <div class="table-wrap">
         <table>
@@ -384,6 +379,7 @@
               <th>Pair</th>
               <th>Side</th>
               <th>Latest Bar (UTC)</th>
+              <th>Bar State</th>
               <th>z_now</th>
               <th>Impulse</th>
               <th>Lag</th>
@@ -395,19 +391,21 @@
             </tr>
           </thead>
           <tbody id="secBSignalsBody">
-            <tr><td colspan="12" class="muted">No current-candle signals scanned yet.</td></tr>
+            <tr><td colspan="13" class="muted">No current-candle signals scanned yet.</td></tr>
           </tbody>
         </table>
       </div>
 
       <details style="margin-top:12px;">
-        <summary class="muted" style="cursor:pointer;font-size:12px;">Show All Screened Pairs Diagnostics (Current Bar)</summary>
+        <summary class="muted" style="cursor:pointer;font-size:12px;">Show All Screened Pairs Diagnostics (Latest Bar)</summary>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
                 <th>Pair</th>
-                <th>Bar Time (UTC)</th>
+                <th>Latest Bar (UTC)</th>
+                <th>Prev Closed (UTC)</th>
+                <th>State</th>
                 <th>z_now</th>
                 <th>Peak Imp</th>
                 <th>Lag</th>
@@ -417,7 +415,7 @@
               </tr>
             </thead>
             <tbody id="secBDiagBody">
-              <tr><td colspan="8" class="muted">No diagnostics yet.</td></tr>
+              <tr><td colspan="10" class="muted">No diagnostics yet.</td></tr>
             </tbody>
           </table>
         </div>
@@ -438,11 +436,11 @@
         </label>
         <label class="field">
           <span>Training Start Date &amp; Time (UTC)</span>
-          <input type="text" id="secCTrainStart" class="mono" placeholder="2026-11-20T00:00:00.000Z" />
+          <input type="text" id="secCTrainStart" class="mono" placeholder="2026-11-20T13:00:00.000Z" />
         </label>
         <label class="field">
           <span>Trade Generated / Entry Date &amp; Time (UTC)</span>
-          <input type="text" id="secCEntryTime" class="mono" placeholder="2026-12-16T13:00:00.000Z" />
+          <input type="text" id="secCEntryTime" class="mono" placeholder="2026-12-16T14:00:00.000Z" />
         </label>
         <label class="field">
           <span>Side &amp; Variant</span>
@@ -537,11 +535,10 @@
   </div>
 
   <script>
-    // Strategy constants (96 used where 96 appeared in original strategy code)
     const TRAIN_BARS = 576;
     const WARMUP_BARS = 50;
     const ROLL_LOOKBACK = 96;
-    const MIN_P_ROLL = 48; // ROLL_LOOKBACK / 2 = 48
+    const MIN_P_ROLL = 48;
     const MIN_CORR = 0.80, MAX_CORR = 0.95;
     const MAX_PVALUE = 0.03;
     const MIN_HL_HOURS = 3.0, MAX_HL_HOURS = 24.0;
@@ -551,14 +548,12 @@
     const MAX_HOLD_BARS = 24;
     const COST_PER_SIDE = 0.0012;
     const MIN_EXP_NET = 0.025;
-    const REENTRY_MIN_ABS_Z = 1.75;
     const V3_STAGNANT_MIN_BARS = 12;
     const V3_STAGNANT_Z_RATIO = 0.50;
     const HOUR_MS = 3600 * 1000;
 
-    const STORAGE_KEY = "pairs_screener_v4_v2_v3_state_v1";
+    const STORAGE_KEY = "pairs_screener_v4_v2_v3_state_v2";
     let stopSecAScan = false;
-
     const state = loadState();
 
     function defaultState() {
@@ -650,6 +645,11 @@
       return new Date(Number(ms)).toISOString();
     }
 
+    function barStateLabel(bar) {
+      if (!bar) return "UNKNOWN";
+      return Date.now() < bar.closeTime ? "FORMING" : "CLOSED";
+    }
+
     function syncInputsFromState() {
       document.getElementById("globalExitRule").value = state.exitRule || "Z_PROP75";
       if (state.trainStartMs) {
@@ -685,7 +685,6 @@
       document.getElementById("secBLiveStartTs").value = isoUtc(state.liveStartMs);
     }
 
-    // Binance USD-M Futures API helpers
     async function fetchBinance24hTickers() {
       const resp = await fetch("https://fapi.binance.com/fapi/v1/ticker/24hr");
       if (!resp.ok) throw new Error(`24hr ticker HTTP ${resp.status}`);
@@ -748,12 +747,10 @@
           onProgress?.(completed, items.length);
         }
       }
-      const workers = Array.from({ length: Math.max(1, concurrency) }, worker);
-      await Promise.all(workers);
+      await Promise.all(Array.from({ length: Math.max(1, concurrency) }, worker));
       return results;
     }
 
-    // Statistical & Cointegration Math (ADF residual p-value approximation + OLS + Half-life + Beta Drift)
     function mean(arr) {
       let s = 0, n = 0;
       for (const v of arr) if (Number.isFinite(v)) { s += v; n++; }
@@ -791,7 +788,6 @@
       return (da > 0 && db > 0) ? num / Math.sqrt(da * db) : NaN;
     }
 
-    // ADF test on spread residuals: delta_s_t = gamma * s_{t-1} + eps_t
     function adfApproxPValue(spread) {
       const n = spread.length;
       if (n < 40) return 1.0;
@@ -809,13 +805,11 @@
       const gamma = sxy / sxx;
       let rss = 0;
       for (let i = 0; i < lag.length; i++) {
-        const pred = gamma * (lag[i] - ml);
-        const err = (ds[i] - md) - pred;
+        const err = (ds[i] - md) - gamma * (lag[i] - ml);
         rss += err * err;
       }
       const se = Math.sqrt(Math.max(rss / Math.max(1, lag.length - 2), 1e-18) / sxx);
       const tStat = gamma / se;
-      // MacKinnon-style critical approximation for Engle-Granger cointegration residuals
       if (tStat <= -3.90) return 0.005;
       if (tStat <= -3.34) return 0.020;
       if (tStat <= -3.05) return 0.045;
@@ -833,12 +827,10 @@
       }
       if (vx <= 1e-14) return null;
       const beta = cov / vx;
-      const alpha = my - beta * mx;
-      return { alpha, beta };
+      return { alpha: my - beta * mx, beta };
     }
 
     function evaluatePairCandidate(symA, barsA, symB, barsB, corrVal) {
-      // Align by openTime
       const mapB = new Map(barsB.map(b => [b.openTime, b]));
       const alignedA = [], alignedB = [];
       for (const a of barsA) {
@@ -858,7 +850,6 @@
       const pval = adfApproxPValue(spread);
       if (pval > MAX_PVALUE) return null;
 
-      // Half-life in hours (1 bar = 1h)
       const lag = spread.slice(0, -1);
       const ds = spread.slice(1).map((v, i) => v - lag[i]);
       const ml = mean(lag), md = mean(ds);
@@ -874,7 +865,6 @@
       const hlHours = -Math.LN2 / phi;
       if (hlHours < MIN_HL_HOURS || hlHours > MAX_HL_HOURS) return null;
 
-      // Split-half static beta drift <= 0.08
       const mid = Math.floor(x.length / 2);
       const f1 = fitOlsBeta(x.slice(0, mid), y.slice(0, mid));
       const f2 = fitOlsBeta(x.slice(mid), y.slice(mid));
@@ -901,10 +891,7 @@
       stopSecAScan = false;
       const size = Math.min(330, Math.max(30, Number(document.getElementById("secAUniverseSize").value) || 300));
       const exclSet = new Set(
-        document.getElementById("secAExclude").value
-          .split(",")
-          .map(s => s.trim().toUpperCase())
-          .filter(Boolean)
+        document.getElementById("secAExclude").value.split(",").map(s => s.trim().toUpperCase()).filter(Boolean)
       );
       const conc = Math.min(15, Math.max(2, Number(document.getElementById("secAConcurrency").value) || 6));
 
@@ -920,7 +907,6 @@
           .slice(0, size)
           .map(t => t.symbol);
 
-        document.getElementById("secAStatus").textContent = `Fetching 1h klines for ${perps.length} symbols...`;
         const neededBars = TRAIN_BARS + WARMUP_BARS + ROLL_LOOKBACK;
         const klineMap = new Map();
 
@@ -952,14 +938,15 @@
         }
         candidates.sort((a, b) => b[2] - a[2]);
 
-        document.getElementById("secAStatus").textContent = `Testing ${candidates.length} correlated pairs for cointegration, HL & beta drift...`;
         const selected = [];
         for (let idx = 0; idx < candidates.length; idx++) {
           if (stopSecAScan) break;
           const [sA, sB, cVal] = candidates[idx];
-          const trainA = klineMap.get(sA).slice(0, TRAIN_BARS);
-          const trainB = klineMap.get(sB).slice(0, TRAIN_BARS);
-          const res = evaluatePairCandidate(sA, trainA, sB, trainB, cVal);
+          const res = evaluatePairCandidate(
+            sA, klineMap.get(sA).slice(0, TRAIN_BARS),
+            sB, klineMap.get(sB).slice(0, TRAIN_BARS),
+            cVal
+          );
           if (res) selected.push(res);
           if (idx % 10 === 0) {
             document.getElementById("secAProgress").style.width = `${60 + Math.round((idx / Math.max(1, candidates.length)) * 40)}%`;
@@ -977,7 +964,7 @@
 
         document.getElementById("secAProgress").style.width = "100%";
         document.getElementById("secAStatus").textContent =
-          `Done (${stopSecAScan ? "Stopped Early" : "Complete"}): ${selected.length} qualifying pairs out of ${candidates.length} correlated pairs across ${validSyms.length} symbols.`;
+          `Complete: ${selected.length} qualifying pairs out of ${candidates.length} correlated pairs across ${validSyms.length} symbols.`;
         saveState();
         syncInputsFromState();
         renderSecAPairs();
@@ -992,7 +979,7 @@
     function loadSampleDailyScan() {
       const now = Date.now();
       const trainStart = now - (TRAIN_BARS + WARMUP_BARS) * HOUR_MS;
-      const liveStart = now - WARMUP_BARS * HOUR_MS;
+      const liveStart = trainStart + TRAIN_BARS * HOUR_MS;
       state.trainStartMs = trainStart;
       state.liveStartMs = liveStart;
       state.screenedPairs = [
@@ -1003,7 +990,7 @@
       saveState();
       syncInputsFromState();
       renderSecAPairs();
-      document.getElementById("secAStatus").textContent = "Loaded sample session timestamps & pairs (ready for Section B & C).";
+      document.getElementById("secAStatus").textContent = "Loaded sample session timestamps & pairs.";
     }
 
     function renderSecAPairs() {
@@ -1034,7 +1021,6 @@
       `).join("");
     }
 
-    // Compute rolling 96-bar indicators along aligned bars
     function computeSpreadSeries(barsA, barsB, alpha, beta) {
       const mapB = new Map(barsB.map(b => [b.openTime, b]));
       const rows = [];
@@ -1042,7 +1028,7 @@
         const b = mapB.get(a.openTime);
         if (b && a.close > 0 && b.close > 0) {
           rows.push({
-            openTime: a.openTime,
+            openTime: a.openTime, closeTime: a.closeTime,
             openA: a.open, highA: a.high, lowA: a.low, closeA: a.close, volA: a.quoteVolume,
             openB: b.open, highB: b.high, lowB: b.low, closeB: b.close, volB: b.quoteVolume,
             spread: Math.log(a.close) - (alpha + beta * Math.log(b.close))
@@ -1061,12 +1047,10 @@
         rb[t] = rows[t - 1].closeB > 0 ? (rows[t].closeB - rows[t - 1].closeB) / rows[t - 1].closeB : 0;
       }
 
-      // Rolling 96 lookback (shifted by 1, min_periods = 48)
       for (let t = 1; t < n; t++) {
         const start = Math.max(0, t - ROLL_LOOKBACK);
-        const end = t; // exclusive -> shifted by 1
         const sliceS = [];
-        for (let k = start; k < end; k++) sliceS.push(rows[k].spread);
+        for (let k = start; k < t; k++) sliceS.push(rows[k].spread);
         if (sliceS.length >= MIN_P_ROLL) {
           const m = mean(sliceS);
           const s = std(sliceS, 1);
@@ -1075,13 +1059,9 @@
             z[t] = (rows[t].spread - m) / s;
           }
         }
-
         const sliceRa = [], sliceRb = [];
-        for (let k = start; k < end; k++) {
-          if (k > 0) {
-            sliceRa.push(ra[k]);
-            sliceRb.push(rb[k]);
-          }
+        for (let k = start; k < t; k++) {
+          if (k > 0) { sliceRa.push(ra[k]); sliceRb.push(rb[k]); }
         }
         const va = sliceRa.length >= MIN_P_ROLL ? std(sliceRa, 1) : NaN;
         const vb = sliceRb.length >= MIN_P_ROLL ? std(sliceRb, 1) : NaN;
@@ -1107,17 +1087,7 @@
       return trimmed.split(/[\s,]+/).map(s => s.trim().toUpperCase()).filter(Boolean).map(tok => {
         if (lookup.has(tok)) return lookup.get(tok);
         const parts = tok.split("/");
-        return {
-          pair: tok,
-          assetA: parts[0],
-          assetB: parts[1],
-          alpha: 0,
-          beta: 1.0,
-          corr: NaN,
-          pval: NaN,
-          drift: NaN,
-          halfLife: NaN
-        };
+        return { pair: tok, assetA: parts[0], assetB: parts[1], alpha: 0, beta: 1.0, corr: NaN };
       });
     }
 
@@ -1129,7 +1099,7 @@
         return;
       }
       if (Number.isNaN(startMs)) {
-        alert("Provide a valid Section A start timestamp so klines can be fetched from that exact date.");
+        alert("Provide a valid Section A start timestamp.");
         return;
       }
 
@@ -1142,8 +1112,7 @@
 
       const barMap = new Map();
       await mapPool(Array.from(symSet), 6, async (sym) => {
-        const bars = await fetchAllKlinesFromStart(sym, startMs);
-        barMap.set(sym, bars);
+        barMap.set(sym, await fetchAllKlinesFromStart(sym, startMs));
       });
 
       const exitRule = state.exitRule || "Z_PROP75";
@@ -1153,12 +1122,9 @@
       for (const p of pairs) {
         const bA = barMap.get(p.assetA) || [];
         const bB = barMap.get(p.assetB) || [];
-        // If alpha/beta were not provided in manual paste, fit on first 576 bars
         let alpha = p.alpha, beta = p.beta;
         if ((!Number.isFinite(alpha) || !Number.isFinite(beta) || (alpha === 0 && beta === 1 && !p.corr)) && bA.length >= TRAIN_BARS) {
-          const y = bA.slice(0, TRAIN_BARS).map(x => Math.log(x.close));
-          const x = bB.slice(0, TRAIN_BARS).map(z => Math.log(z.close));
-          const fit = fitOlsBeta(x, y);
+          const fit = fitOlsBeta(bB.slice(0, TRAIN_BARS).map(x => Math.log(x.close)), bA.slice(0, TRAIN_BARS).map(x => Math.log(x.close)));
           if (fit) { alpha = fit.alpha; beta = fit.beta; }
         }
 
@@ -1166,7 +1132,10 @@
         const lastIdx = rows.length - 1;
         if (lastIdx < 2 || !Number.isFinite(z[lastIdx]) || !Number.isFinite(sd[lastIdx])) {
           diag.push({
-            pair: p.pair, barTime: lastIdx >= 0 ? isoUtc(rows[lastIdx].openTime) : "N/A",
+            pair: p.pair,
+            barTime: lastIdx >= 0 ? isoUtc(rows[lastIdx].openTime) : "N/A",
+            prevClosedTime: lastIdx >= 1 ? isoUtc(rows[lastIdx - 1].openTime) : "N/A",
+            barState: barStateLabel(rows[lastIdx]),
             zNow: NaN, peakImp: 0, lag: 0, volOk: false, expNet: NaN,
             status: "Insufficient 96-bar rolling history"
           });
@@ -1174,10 +1143,10 @@
         }
 
         const rNow = rows[lastIdx];
+        const bState = barStateLabel(rNow);
         const zNow = z[lastIdx];
         const wantDir = zNow >= 2.0 ? -1 : (zNow <= -2.0 ? 1 : 0);
 
-        // Compute excursion peak impulse within current excursion streak
         let excDir = 0, excPeakZ = 0, excPeakImp = 0, excPeakImpT = -1;
         for (let k = 1; k <= lastIdx; k++) {
           if (!Number.isFinite(z[k])) continue;
@@ -1230,6 +1199,8 @@
         diag.push({
           pair: p.pair,
           barTime: isoUtc(rNow.openTime),
+          prevClosedTime: isoUtc(rows[lastIdx - 1].openTime),
+          barState: bState,
           zNow,
           peakImp: excPeakImp,
           lag: shockLag,
@@ -1244,6 +1215,7 @@
             pair: p.pair,
             side: wantDir === 1 ? "LONG" : "SHORT",
             barTime: isoUtc(rNow.openTime),
+            barState: bState,
             zNow: Number(zNow.toFixed(2)),
             peakImp: Number(excPeakImp.toFixed(2)),
             shockLag,
@@ -1259,14 +1231,16 @@
       state.lastDiag = diag;
       saveState();
       renderSecBSignals();
+      const latestBarStr = diag.length ? diag[0].barTime : "N/A";
+      const latestStateStr = diag.length ? diag[0].barState : "";
       document.getElementById("secBStatus").textContent =
-        `Hourly scan complete across ${pairs.length} pairs (${exitRule}). Active signals on latest bar: ${signals.length}.`;
+        `Scanned ${pairs.length} pairs (${exitRule}) | Latest Bar: ${latestBarStr} (${latestStateStr}) | Active Signals: ${signals.length}.`;
     }
 
     function renderSecBSignals() {
       const tbody = document.getElementById("secBSignalsBody");
       if (!state.lastSignals.length) {
-        tbody.innerHTML = `<tr><td colspan="12" class="muted">No active entry signals on current bar.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="13" class="muted">No active entry signals on current bar.</td></tr>`;
       } else {
         tbody.innerHTML = state.lastSignals.map((s, idx) => {
           const vBadge = s.variant.startsWith("V2")
@@ -1275,12 +1249,16 @@
           const sBadge = s.side === "LONG"
             ? `<span class="badge b-long">LONG</span>`
             : `<span class="badge b-short">SHORT</span>`;
+          const stBadge = s.barState === "FORMING"
+            ? `<span class="badge b-forming">FORMING</span>`
+            : `<span class="badge b-closed">CLOSED</span>`;
           return `
             <tr>
               <td>${vBadge}</td>
               <td><strong>${s.pair}</strong></td>
               <td>${sBadge}</td>
               <td class="mono">${s.barTime}</td>
+              <td>${stBadge}</td>
               <td>${s.zNow}</td>
               <td>${s.peakImp}</td>
               <td>${s.shockLag}</td>
@@ -1296,12 +1274,14 @@
 
       const dBody = document.getElementById("secBDiagBody");
       if (!state.lastDiag.length) {
-        dBody.innerHTML = `<tr><td colspan="8" class="muted">No diagnostics yet.</td></tr>`;
+        dBody.innerHTML = `<tr><td colspan="10" class="muted">No diagnostics yet.</td></tr>`;
       } else {
         dBody.innerHTML = state.lastDiag.map(d => `
           <tr>
             <td><strong>${d.pair}</strong></td>
             <td class="mono">${d.barTime}</td>
+            <td class="mono">${d.prevClosedTime}</td>
+            <td>${d.barState}</td>
             <td>${Number.isFinite(d.zNow) ? d.zNow.toFixed(2) : "N/A"}</td>
             <td>${Number.isFinite(d.peakImp) ? d.peakImp.toFixed(2) : "0.00"}</td>
             <td>${d.lag}</td>
@@ -1344,11 +1324,6 @@
         `Train: ${isoUtc(trainStartMs).slice(0,16)} | Live+50w: ${isoUtc(liveStartMs).slice(0,16)} -> ${isoUtc(warmupEndMs).slice(0,16)}`;
 
       const meta = state.screenedPairs.find(p => p.pair === pairRaw) || { alpha: 0, beta: 1.0 };
-      const side = document.getElementById("secCSide").value;
-      const variant = document.getElementById("secCVariant").value;
-      const alloc = Number(document.getElementById("secCAlloc").value) || 100;
-      const zEntryInput = document.getElementById("secCZEntry").value;
-
       state.activeTrades.push({
         id: "tr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         pair: pairRaw,
@@ -1358,10 +1333,10 @@
         beta: meta.beta ?? 1.0,
         trainStartMs,
         entryTimeMs,
-        side,
-        variant,
-        alloc,
-        manualZEntry: zEntryInput !== "" ? Number(zEntryInput) : null
+        side: document.getElementById("secCSide").value,
+        variant: document.getElementById("secCVariant").value,
+        alloc: Number(document.getElementById("secCAlloc").value) || 100,
+        manualZEntry: document.getElementById("secCZEntry").value !== "" ? Number(document.getElementById("secCZEntry").value) : null
       });
       saveState();
       refreshPaperTrades();
@@ -1374,10 +1349,7 @@
       }
       const earliestMs = Math.min(...state.activeTrades.map(t => t.trainStartMs));
       const syms = new Set();
-      for (const t of state.activeTrades) {
-        syms.add(t.assetA);
-        syms.add(t.assetB);
-      }
+      for (const t of state.activeTrades) { syms.add(t.assetA); syms.add(t.assetB); }
 
       document.getElementById("secCStatus").textContent = `Refreshing klines from ${isoUtc(earliestMs)} for ${state.activeTrades.length} active trade(s)...`;
       const barMap = new Map();
@@ -1393,9 +1365,7 @@
         const bB = barMap.get(tr.assetB) || [];
         let alpha = tr.alpha, beta = tr.beta;
         if ((!Number.isFinite(alpha) || !Number.isFinite(beta) || (alpha === 0 && beta === 1)) && bA.length >= TRAIN_BARS) {
-          const y = bA.slice(0, TRAIN_BARS).map(x => Math.log(x.close));
-          const x = bB.slice(0, TRAIN_BARS).map(z => Math.log(z.close));
-          const fit = fitOlsBeta(x, y);
+          const fit = fitOlsBeta(bB.slice(0, TRAIN_BARS).map(x => Math.log(x.close)), bA.slice(0, TRAIN_BARS).map(x => Math.log(x.close)));
           if (fit) { alpha = fit.alpha; beta = fit.beta; tr.alpha = alpha; tr.beta = beta; }
         }
 
@@ -1433,7 +1403,6 @@
         const advStopMag = Math.abs(zEntry) + 0.50 * distToTgt;
         const advZStop = pos === 1 ? -advStopMag : advStopMag;
 
-        // Evaluate exit conditions
         let exitReason = null;
         if (barsHeld >= 1 && Number.isFinite(zNow)) {
           const hitTgt = pos === 1 ? (zNow >= -targetZ) : (zNow <= targetZ);
@@ -1469,7 +1438,7 @@
       saveState();
       renderSecCLists(alerts);
       document.getElementById("secCStatus").textContent =
-        `Refreshed ${state.activeTrades.length} active trade(s) under ${exitRule} (DUAL_CHKPT_50PCT + V3 stagnant rule).`;
+        `Refreshed ${state.activeTrades.length} active trade(s) under ${exitRule}.`;
     }
 
     function closeActiveTrade(idx) {
@@ -1477,16 +1446,10 @@
       if (!tr) return;
       state.activeTrades.splice(idx, 1);
       state.closedTrades.unshift({
-        pair: tr.pair,
-        variant: tr.variant,
-        side: tr.side,
-        entryUtc: isoUtc(tr.entryTimeMs),
-        exitUtc: tr.lastBarUtc || new Date().toISOString(),
-        bars: tr.barsHeld ?? 0,
-        zEntry: tr.zEntry ?? 0,
-        zExit: tr.zNow ?? 0,
-        netPnlUsd: tr.netPnlUsd ?? 0,
-        ddPct: tr.ddPct ?? 0,
+        pair: tr.pair, variant: tr.variant, side: tr.side,
+        entryUtc: isoUtc(tr.entryTimeMs), exitUtc: tr.lastBarUtc || new Date().toISOString(),
+        bars: tr.barsHeld ?? 0, zEntry: tr.zEntry ?? 0, zExit: tr.zNow ?? 0,
+        netPnlUsd: tr.netPnlUsd ?? 0, ddPct: tr.ddPct ?? 0,
         exitReason: tr.exitReason || "MANUAL_CLOSE"
       });
       saveState();
@@ -1568,8 +1531,7 @@
       document.getElementById("kpiPairs").textContent = String(state.screenedPairs.length);
       document.getElementById("kpiSignals").textContent = String(state.lastSignals.length);
       document.getElementById("kpiOpen").textContent = String(state.activeTrades.length);
-      const alertCount = state.activeTrades.filter(t => t.exitReason).length;
-      document.getElementById("kpiExitAlerts").textContent = String(alertCount);
+      document.getElementById("kpiExitAlerts").textContent = String(state.activeTrades.filter(t => t.exitReason).length);
 
       const pnls = state.closedTrades.map(t => Number(t.netPnlUsd) || 0);
       const totalPnl = pnls.reduce((a, b) => a + b, 0);
@@ -1592,7 +1554,6 @@
       document.getElementById("kpiStats").textContent = `${wr}% | ${pf} | ${sh}`;
     }
 
-    // Boot
     syncInputsFromState();
     renderSecAPairs();
     renderSecBSignals();

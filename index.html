@@ -19,7 +19,7 @@
         }
 
         .container {
-            max-width: 1100px;
+            max-width: 1200px;
             margin: 0 auto;
         }
 
@@ -126,6 +126,7 @@
             padding: 12px 16px;
             border-bottom: 1px solid #2b313a;
             font-size: 0.9rem;
+            white-space: nowrap;
         }
 
         th {
@@ -149,6 +150,7 @@
 
         .text-green { color: #0ecb81; }
         .text-red { color: #f6465d; }
+        .text-muted { color: #848e9c; }
 
         .badge-true {
             background-color: rgba(14, 203, 129, 0.15);
@@ -203,12 +205,15 @@
                     <th>Symbol</th>
                     <th class="sortable" onclick="sortTable('priceChg')">Price Chg % ⇕</th>
                     <th class="sortable" onclick="sortTable('volChg')">Vol Chg % ⇕</th>
+                    <th class="sortable" onclick="sortTable('prevPriceChg')">Prev Prc Chg % ⇕</th>
+                    <th class="sortable" onclick="sortTable('prevVolChg')">Prev Vol Chg % ⇕</th>
+                    <th class="sortable" onclick="sortTable('frReactPct')">FR React % ⇕</th>
                     <th class="sortable" onclick="sortTable('samePrevFR')">Same Prev FR ⇕</th>
                 </tr>
             </thead>
             <tbody id="resultsTable">
                 <tr>
-                    <td colspan="4" class="empty-state">Click "Scan Now" to find USDT perpetuals with negative current funding rate & positive last 2 funding rates.</td>
+                    <td colspan="7" class="empty-state">Click "Scan Now" to find USDT perpetuals with negative current funding rate &amp; positive last 2 funding rates (8h aligned).</td>
                 </tr>
             </tbody>
         </table>
@@ -221,172 +226,218 @@
     let currentSortAsc = false;
 
     async function startScan() {
-    const scanBtn = document.getElementById('scanBtn');
-    const progressBar = document.getElementById('progressBar');
-    const progressText = document.getElementById('progressText');
-    const progressCount = document.getElementById('progressCount');
-    const resultsTable = document.getElementById('resultsTable');
+        const scanBtn = document.getElementById('scanBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const progressCount = document.getElementById('progressCount');
+        const resultsTable = document.getElementById('resultsTable');
 
-    const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
-    const TOLERANCE_MS = 5 * 60 * 1000; // Allow minor millisecond drift on settlement timestamps
+        const EIGHT_HOURS_MS = 8 * 60 * 60 * 1000;
+        const TOLERANCE_MS = 5 * 60 * 1000; // Allow minor millisecond drift on settlement timestamps
+        const LOOKBACK_CANDLES = 21;
 
-    // UI Reset
-    scanBtn.disabled = true;
-    matchedResults = [];
-    resultsTable.innerHTML = '';
-    progressBar.style.width = '0%';
-    progressText.innerText = 'Fetching live funding rates...';
-    progressCount.innerText = '0 / 0';
+        // UI Reset
+        scanBtn.disabled = true;
+        matchedResults = [];
+        resultsTable.innerHTML = '';
+        progressBar.style.width = '0%';
+        progressText.innerText = 'Fetching live funding rates...';
+        progressCount.innerText = '0 / 0';
 
-    try {
-        // Step 1: Fetch live/current funding rates for all symbols
-        const premiumRes = await fetch('https://fapi.binance.com/fapi/v1/premiumIndex');
-        const premiumData = await premiumRes.json();
+        try {
+            // Step 1: Fetch live/current funding rates for all symbols in one call
+            const premiumRes = await fetch('https://fapi.binance.com/fapi/v1/premiumIndex');
+            const premiumData = await premiumRes.json();
 
-        // Condition (1): Filter USDT perpetuals with negative current funding rate
-        const negativeFundingSymbols = premiumData
-            .filter(item => item.symbol.endsWith('USDT') && parseFloat(item.lastFundingRate) < 0)
-            .map(item => ({
-                symbol: item.symbol,
-                currFundingRate: parseFloat(item.lastFundingRate)
-            }));
+            // Condition (1): USDT perpetuals with negative current funding rate
+            const negativeFundingSymbols = premiumData
+                .filter(item => item.symbol.endsWith('USDT') && parseFloat(item.lastFundingRate) < 0)
+                .map(item => ({
+                    symbol: item.symbol,
+                    currFundingRate: parseFloat(item.lastFundingRate)
+                }));
 
-        const totalSymbols = negativeFundingSymbols.length;
+            const totalSymbols = negativeFundingSymbols.length;
 
-        if (totalSymbols === 0) {
-            progressText.innerText = 'No symbols currently have a negative funding rate.';
-            resultsTable.innerHTML = `<tr><td colspan="4" class="empty-state">No symbols currently have a negative funding rate.</td></tr>`;
-            return;
+            if (totalSymbols === 0) {
+                progressText.innerText = 'No symbols currently have a negative funding rate.';
+                resultsTable.innerHTML = `<tr><td colspan="7" class="empty-state">No symbols currently have a negative funding rate.</td></tr>`;
+                return;
+            }
+
+            progressText.innerText = `Checking funding rates & 21-candle reactions for ${totalSymbols} symbols...`;
+            progressCount.innerText = `0 / ${totalSymbols}`;
+
+            const batchSize = 10;
+
+            // Step 2: Process in batches of 10 to avoid rate limits and speed up execution
+            for (let i = 0; i < totalSymbols; i += batchSize) {
+                const batch = negativeFundingSymbols.slice(i, i + batchSize);
+
+                const batchPromises = batch.map(async (item) => {
+                    const symbol = item.symbol;
+                    try {
+                        // Fetch last 22 settled funding rates (21 intervals + 1 baseline)
+                        const frRes = await fetch(
+                            `https://fapi.binance.com/fapi/v1/fundingRate?symbol=${symbol}&limit=${LOOKBACK_CANDLES + 1}`
+                        );
+                        const frData = await frRes.json();
+
+                        if (!Array.isArray(frData) || frData.length < 2) return null;
+
+                        const prevPrevEntry = frData[frData.length - 2];
+                        const prevEntry = frData[frData.length - 1];
+
+                        const prevPrevFR = parseFloat(prevPrevEntry.fundingRate);
+                        const prevFR = parseFloat(prevEntry.fundingRate);
+                        const prevPrevTime = Number(prevPrevEntry.fundingTime);
+                        const prevTime = Number(prevEntry.fundingTime);
+
+                        // Skip symbols not currently on an 8-hour funding cadence (e.g., 4h / 2h / 1h)
+                        if (Math.abs((prevTime - prevPrevTime) - EIGHT_HOURS_MS) > TOLERANCE_MS) return null;
+
+                        // Condition (2): Previous and previous-previous funding rates must both be positive
+                        if (!(prevFR > 0 && prevPrevFR > 0)) return null;
+
+                        const samePrevFR = Math.abs(prevFR - prevPrevFR) < 1e-10;
+
+                        // Fetch 8h klines spanning the full funding-rate lookback window
+                        const earliestTime = Number(frData[0].fundingTime);
+                        const startTime = earliestTime - EIGHT_HOURS_MS - TOLERANCE_MS;
+                        const endTime = prevTime + TOLERANCE_MS;
+                        const klineRes = await fetch(
+                            `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=8h&startTime=${startTime}&endTime=${endTime}&limit=40`
+                        );
+                        const klines = await klineRes.json();
+
+                        if (!Array.isArray(klines) || klines.length < 2) return null;
+
+                        // Match each fundingTime to the 8h candle whose closeTime aligns with that settlement
+                        const findCandleClosingAt = (targetCloseTime) =>
+                            klines.find(k => Math.abs((Number(k[6]) + 1) - targetCloseTime) <= TOLERANCE_MS);
+
+                        const prevPrevCandle = findCandleClosingAt(prevPrevTime);
+                        const prevCandle = findCandleClosingAt(prevTime);
+                        if (!prevPrevCandle || !prevCandle) return null;
+
+                        const prevPrevClose = parseFloat(prevPrevCandle[4]);
+                        const prevClose = parseFloat(prevCandle[4]);
+                        const prevPrevVol = parseFloat(prevPrevCandle[5]);
+                        const prevVol = parseFloat(prevCandle[5]);
+
+                        const priceChg = prevPrevClose > 0 ? ((prevClose - prevPrevClose) / prevPrevClose) * 100 : 0;
+                        const volChg = prevPrevVol > 0 ? ((prevVol - prevPrevVol) / prevPrevVol) * 100 : 0;
+
+                        // Previous candle change vs the candle before prevPrev
+                        const prevPrevIdx = klines.indexOf(prevPrevCandle);
+                        const beforePrevPrevCandle = prevPrevIdx > 0 ? klines[prevPrevIdx - 1] : null;
+                        const prevPriceChg = beforePrevPrevCandle && parseFloat(beforePrevPrevCandle[4]) > 0
+                            ? ((prevPrevClose - parseFloat(beforePrevPrevCandle[4])) / parseFloat(beforePrevPrevCandle[4])) * 100
+                            : null;
+                        const prevVolChg = beforePrevPrevCandle && parseFloat(beforePrevPrevCandle[5]) > 0
+                            ? ((prevPrevVol - parseFloat(beforePrevPrevCandle[5])) / parseFloat(beforePrevPrevCandle[5])) * 100
+                            : null;
+
+                        // Calculate FR React % over up to the last 21 funding-rate intervals
+                        // Only count intervals where funding rate changed from the previous interval
+                        let changedCount = 0;
+                        let matchedCount = 0;
+
+                        for (let k = 1; k < frData.length; k++) {
+                            const frCurr = parseFloat(frData[k].fundingRate);
+                            const frPrev = parseFloat(frData[k - 1].fundingRate);
+                            const frDelta = frCurr - frPrev;
+
+                            if (Math.abs(frDelta) < 1e-10) continue;
+
+                            const cCurr = findCandleClosingAt(Number(frData[k].fundingTime));
+                            const cPrev = findCandleClosingAt(Number(frData[k - 1].fundingTime));
+                            if (!cCurr || !cPrev) continue;
+
+                            const priceDelta = parseFloat(cCurr[4]) - parseFloat(cPrev[4]);
+                            changedCount++;
+
+                            if (priceDelta !== 0 && Math.sign(frDelta) === Math.sign(priceDelta)) {
+                                matchedCount++;
+                            }
+                        }
+
+                        const frReactPct = changedCount > 0 ? (matchedCount / changedCount) * 100 : null;
+
+                        return {
+                            symbol,
+                            priceChg,
+                            volChg,
+                            prevPriceChg,
+                            prevVolChg,
+                            frReactPct,
+                            samePrevFR
+                        };
+                    } catch (err) {
+                        console.error(`Error scanning ${symbol}:`, err);
+                        return null;
+                    }
+                });
+
+                const batchResults = await Promise.all(batchPromises);
+                batchResults.forEach(res => {
+                    if (res !== null) matchedResults.push(res);
+                });
+
+                const scannedCount = Math.min(i + batchSize, totalSymbols);
+                const percent = (scannedCount / totalSymbols) * 100;
+                progressBar.style.width = `${percent}%`;
+                progressCount.innerText = `${scannedCount} / ${totalSymbols}`;
+
+                renderTable();
+            }
+
+            progressText.innerText = 'Scan Complete!';
+        } catch (error) {
+            console.error('Scan Error:', error);
+            progressText.innerText = 'Scan failed. Check console for details.';
+        } finally {
+            scanBtn.disabled = false;
         }
-
-        progressText.innerText = `Checking last 2 funding rates (8h aligned) for ${totalSymbols} symbols...`;
-        progressCount.innerText = `0 / ${totalSymbols}`;
-
-        const batchSize = 10;
-
-        // Step 2: Process in batches of 10
-        for (let i = 0; i < totalSymbols; i += batchSize) {
-            const batch = negativeFundingSymbols.slice(i, i + batchSize);
-
-            const batchPromises = batch.map(async (item) => {
-                const symbol = item.symbol;
-                try {
-                    // Fetch the last 2 settled funding rates
-                    const frRes = await fetch(`https://fapi.binance.com/fapi/v1/fundingRate?symbol=${symbol}&limit=2`);
-                    const frData = await frRes.json();
-
-                    if (!Array.isArray(frData) || frData.length < 2) return null;
-
-                    const prevPrevFR = parseFloat(frData[0].fundingRate);
-                    const prevFR = parseFloat(frData[1].fundingRate);
-                    const prevPrevTime = Number(frData[0].fundingTime);
-                    const prevTime = Number(frData[1].fundingTime);
-
-                    // Skip symbols not currently on an 8-hour funding cadence (e.g., 4h / 2h / 1h)
-                    const timeGap = prevTime - prevPrevTime;
-                    if (Math.abs(timeGap - EIGHT_HOURS_MS) > TOLERANCE_MS) return null;
-
-                    // Condition (2): Both previous and previous-previous funding rates must be positive
-                    if (!(prevFR > 0 && prevPrevFR > 0)) return null;
-
-                    // Check if previous and previous-previous funding rates were the same
-                    const samePrevFR = Math.abs(prevFR - prevPrevFR) < 1e-10;
-
-                    // Fetch 8h klines covering both funding settlement windows
-                    const startTime = prevPrevTime - EIGHT_HOURS_MS - TOLERANCE_MS;
-                    const endTime = prevTime + TOLERANCE_MS;
-                    const klineRes = await fetch(
-                        `https://fapi.binance.com/fapi/v1/klines?symbol=${symbol}&interval=8h&startTime=${startTime}&endTime=${endTime}&limit=5`
-                    );
-                    const klines = await klineRes.json();
-
-                    if (!Array.isArray(klines) || klines.length < 2) return null;
-
-                    // Match each fundingTime to the 8h candle whose closeTime aligns with that settlement
-                    const findCandleClosingAt = (targetCloseTime) =>
-                        klines.find(k => Math.abs((Number(k[6]) + 1) - targetCloseTime) <= TOLERANCE_MS);
-
-                    const prevPrevCandle = findCandleClosingAt(prevPrevTime);
-                    const prevCandle = findCandleClosingAt(prevTime);
-
-                    if (!prevPrevCandle || !prevCandle) return null;
-
-                    const prevPrevClose = parseFloat(prevPrevCandle[4]);
-                    const prevClose = parseFloat(prevCandle[4]);
-                    const prevPrevVol = parseFloat(prevPrevCandle[5]);
-                    const prevVol = parseFloat(prevCandle[5]);
-
-                    const priceChg = prevPrevClose > 0 ? ((prevClose - prevPrevClose) / prevPrevClose) * 100 : 0;
-                    const volChg = prevPrevVol > 0 ? ((prevVol - prevPrevVol) / prevPrevVol) * 100 : 0;
-
-                    return {
-                        symbol: symbol,
-                        priceChg: priceChg,
-                        volChg: volChg,
-                        samePrevFR: samePrevFR
-                    };
-
-                } catch (err) {
-                    console.error(`Error scanning ${symbol}:`, err);
-                    return null;
-                }
-            });
-
-            const batchResults = await Promise.all(batchPromises);
-
-            batchResults.forEach(res => {
-                if (res !== null) matchedResults.push(res);
-            });
-
-            // Update Progress UI
-            const scannedCount = Math.min(i + batchSize, totalSymbols);
-            const percent = (scannedCount / totalSymbols) * 100;
-            progressBar.style.width = `${percent}%`;
-            progressCount.innerText = `${scannedCount} / ${totalSymbols}`;
-
-            renderTable();
-        }
-
-        progressText.innerText = 'Scan Complete!';
-
-    } catch (error) {
-        console.error('Scan Error:', error);
-        progressText.innerText = 'Scan failed. Check console for details.';
-    } finally {
-        scanBtn.disabled = false;
     }
-}
-
 
     function renderTable() {
         const resultsTable = document.getElementById('resultsTable');
 
         if (matchedResults.length === 0) {
-            resultsTable.innerHTML = `<tr><td colspan="4" class="empty-state">No symbols matched both conditions.</td></tr>`;
+            resultsTable.innerHTML = `<tr><td colspan="7" class="empty-state">No symbols matched both conditions.</td></tr>`;
             return;
         }
 
-        let html = '';
-        matchedResults.forEach(item => {
-            const priceClass = item.priceChg >= 0 ? 'text-green' : 'text-red';
-            const priceSign = item.priceChg >= 0 ? '+' : '';
-            const volClass = item.volChg >= 0 ? 'text-green' : 'text-red';
-            const volSign = item.volChg >= 0 ? '+' : '';
+        const fmtPct = (val, decimals = 2) => {
+            if (val === null || Number.isNaN(val)) {
+                return `<td class="text-muted">N/A</td>`;
+            }
+            const cls = val >= 0 ? 'text-green' : 'text-red';
+            const sign = val >= 0 ? '+' : '';
+            return `<td class="${cls}">${sign}${val.toFixed(decimals)}%</td>`;
+        };
+
+        resultsTable.innerHTML = matchedResults.map(item => {
             const sameBadge = item.samePrevFR
                 ? '<span class="badge-true">TRUE</span>'
                 : '<span class="badge-false">FALSE</span>';
+            const frReactText = item.frReactPct === null
+                ? '<span class="text-muted">N/A</span>'
+                : `${item.frReactPct.toFixed(1)}%`;
 
-            html += `
+            return `
                 <tr>
                     <td><strong>${item.symbol}</strong></td>
-                    <td class="${priceClass}">${priceSign}${item.priceChg.toFixed(2)}%</td>
-                    <td class="${volClass}">${volSign}${item.volChg.toFixed(1)}%</td>
+                    ${fmtPct(item.priceChg, 2)}
+                    ${fmtPct(item.volChg, 1)}
+                    ${fmtPct(item.prevPriceChg, 2)}
+                    ${fmtPct(item.prevVolChg, 1)}
+                    <td>${frReactText}</td>
                     <td>${sameBadge}</td>
                 </tr>
             `;
-        });
-
-        resultsTable.innerHTML = html;
+        }).join('');
     }
 
     function sortTable(column) {
@@ -402,6 +453,11 @@
         matchedResults.sort((a, b) => {
             let valA = a[column];
             let valB = b[column];
+
+            // Keep N/A (null) values at the bottom regardless of sort direction
+            if (valA === null && valB === null) return 0;
+            if (valA === null) return 1;
+            if (valB === null) return -1;
 
             if (typeof valA === 'boolean') {
                 valA = valA ? 1 : 0;
